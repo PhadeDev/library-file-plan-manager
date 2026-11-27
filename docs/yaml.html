@@ -1,117 +1,53 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Library &amp; File Plan Manager — Screen YAML Vault</title>
-<style>
-:root {
-  --bg: #f7f8fb; --panel: #ffffff; --panel-2: #f1f5f9; --panel-hover: #fbfdff;
-  --ink: #18212f; --muted: #5d6b7d; --faint: #7f8da0; --line: #d8e0ea; --line-strong: #aebccd;
-  --blue: #004e42; --blue-soft: #e7f3ef; --green: #1f6d43; --green-soft: #e8f5ee; --red: #a32d2d;
-  --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0f1520; --panel: #161d2b; --panel-2: #1c2434; --panel-hover: #1f2739; --ink: #e8ecf3; --muted: #93a1b8;
-    --faint: #6b7a91; --line: #2a3347; --line-strong: #3c4864;
-    --blue: #4fd1a5; --blue-soft: rgba(79,209,165,.14); --green: #52c98a; --green-soft: rgba(82,201,138,.14); --red: #e2726f;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0f1520; --panel: #161d2b; --panel-2: #1c2434; --panel-hover: #1f2739; --ink: #e8ecf3; --muted: #93a1b8;
-  --faint: #6b7a91; --line: #2a3347; --line-strong: #3c4864;
-  --blue: #4fd1a5; --blue-soft: rgba(79,209,165,.14); --green: #52c98a; --green-soft: rgba(82,201,138,.14); --red: #e2726f;
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; max-width: 100%; overflow-x: hidden; }
-body { min-height: 100vh; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.5; }
-a { color: inherit; }
-.page { width: min(1180px, 100%); margin: 0 auto; padding: 22px; }
-.masthead { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; padding: 10px 2px 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.kicker { margin: 0 0 5px; color: var(--blue); font-size: .76rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-h1 { margin: 0; font-size: 1.5rem; line-height: 1.1; }
-.intro { margin: 8px 0 0; max-width: 720px; color: var(--muted); font-size: .92rem; }
-.back-link { font-size: .85rem; font-weight: 700; color: var(--blue); text-decoration: none; }
-.back-link:hover { text-decoration: underline; }
-#theme-toggle { position: fixed; top: 14px; right: 14px; z-index: 50; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; font-size: 1.1rem; }
-
-/* Password gate */
-#gate { max-width: 420px; margin: 60px auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px; text-align: center; }
-#gate h2 { margin: 0 0 6px; }
-#gate p { color: var(--muted); font-size: .9rem; }
-#gate input { width: 100%; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel-2); color: var(--ink); font-size: 1rem; margin: 12px 0; }
-#gate button, .save-btn, .add-btn { background: var(--blue); color: #fff; border: none; border-radius: 8px; padding: 10px 16px; font-weight: 700; font-size: .9rem; cursor: pointer; }
-#gate button:hover, .save-btn:hover, .add-btn:hover { opacity: .9; }
-#gate-error { color: var(--red); font-size: .85rem; min-height: 1.2em; }
-
-/* Vault layout */
-#vault { display: none; margin-top: 20px; gap: 18px; grid-template-columns: 230px 1fr; }
-#vault.open { display: grid; }
-@media (max-width: 760px) { #vault.open { grid-template-columns: 1fr; } }
-.tab-list { display: flex; flex-direction: column; gap: 4px; }
-.tab-group-label { font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin: 12px 0 4px; }
-.tab-group-label:first-child { margin-top: 0; }
-.tab-btn { text-align: left; padding: 9px 12px; border-radius: 8px; border: 1px solid transparent; background: none; color: var(--ink); font: inherit; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-.tab-btn:hover { background: var(--panel-hover); }
-.tab-btn.active { background: var(--blue-soft); border-color: var(--blue); font-weight: 700; }
-.tab-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
-.tab-dot.empty { background: var(--line-strong); }
-#add-screen-btn { margin-top: 14px; width: 100%; }
-
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
-.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 4px; flex-wrap: wrap; }
-.panel-head h2 { margin: 0; font-size: 1.15rem; }
-.panel-desc { color: var(--muted); font-size: .85rem; margin: 0 0 12px; }
-.updated-pill { font-size: .78rem; color: var(--faint); background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
-textarea { width: 100%; min-height: 380px; resize: vertical; font-family: var(--mono); font-size: .85rem; padding: 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel-2); color: var(--ink); }
-.panel-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 10px; flex-wrap: wrap; }
-.save-status { font-size: .85rem; color: var(--green); font-weight: 700; }
-.delete-btn { background: none; border: 1px solid var(--line-strong); color: var(--red); border-radius: 8px; padding: 8px 12px; font-size: .82rem; cursor: pointer; }
-.delete-btn:hover { background: var(--red); color: #fff; border-color: var(--red); }
-.hint { font-size: .78rem; color: var(--faint); }
-</style>
+<script src="https://powerapps.pages.dev/assets/theme.js"></script>
+<link rel="stylesheet" href="https://powerapps.pages.dev/assets/site.css">
 </head>
 <body>
-<button id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
-<div class="page">
-  <div class="masthead">
-    <div class="title-block">
-      <p class="kicker">Screen YAML Vault</p>
-      <h1>Library &amp; File Plan Manager</h1>
-      <p class="intro">Paste each screen's YAML, App.OnStart or the app-wide Formulas dump here and save it. It's stored centrally so any future Claude session can read the current version back directly &mdash; no more notepad round-trips.</p>
-    </div>
-    <a class="back-link" href="index.html">&larr; Library &amp; File Plan Manager Guide</a>
+<a class="skip" href="#main">Skip to the vault</a>
+<header class="band">
+  <div class="wrap-wide">
+    <p class="kicker">Screen YAML Vault</p>
+    <h1>Library &amp; File Plan Manager</h1>
+    <p>Paste each screen's YAML, App.OnStart or the app-wide Formulas here and press Save. It is stored in one central place, so Claude can read the current version back without you copying it again.</p>
+    <div class="links"><a href="index.html">&larr; Library &amp; File Plan Manager Guide</a></div>
   </div>
+</header>
+<main id="main" class="wrap-wide">
 
-  <div id="gate">
-    <h2>Password required</h2>
-    <p>The same password as the file upload box. Remembered on this browser for 30 days.</p>
-    <input type="password" id="gate-password" autocomplete="off" placeholder="Password" />
-    <div id="gate-error"></div>
-    <button type="button" id="gate-unlock">Unlock</button>
-  </div>
+  <section class="gate" id="gate" aria-labelledby="gate-title">
+    <h2 id="gate-title">Password required</h2>
+    <p>The same password as the file upload box. This browser remembers it for 30 days.</p>
+    <label class="field-label" for="gate-password">Password</label>
+    <input type="password" id="gate-password" autocomplete="off" />
+    <div id="gate-error" class="gate-error" role="alert"></div>
+    <button type="button" id="gate-unlock" class="btn">Unlock</button>
+  </section>
 
-  <div id="vault">
+  <div class="vault" id="vault">
     <nav class="tab-list" id="tab-list" aria-label="Screens"></nav>
-    <section class="panel" id="panel">
+    <section class="panel" id="panel" aria-live="polite">
       <div class="panel-head">
         <h2 id="panel-title">&nbsp;</h2>
-        <span class="updated-pill" id="panel-updated"></span>
+        <span class="pill p-sm p-late" id="panel-updated"></span>
       </div>
       <p class="panel-desc" id="panel-desc"></p>
-      <textarea id="panel-content" spellcheck="false" placeholder="Paste YAML here&hellip;"></textarea>
+      <label class="field-label" for="panel-content">YAML or formulas</label>
+      <textarea id="panel-content" spellcheck="false" placeholder="Paste here&hellip;"></textarea>
       <div class="panel-actions">
         <div>
-          <button type="button" class="save-btn" id="panel-save">Save</button>
-          <span class="save-status" id="panel-status"></span>
+          <button type="button" class="btn" id="panel-save">Save</button>
+          <span class="save-status" id="panel-status" role="status"></span>
         </div>
-        <button type="button" class="delete-btn" id="panel-delete" style="display:none;">Delete this screen</button>
+        <button type="button" class="btn-danger" id="panel-delete" style="display:none;">Delete this screen</button>
       </div>
     </section>
   </div>
-</div>
+</main>
 
 <script>
 (function () {
@@ -121,17 +57,6 @@ textarea { width: 100%; min-height: 380px; resize: vertical; font-family: var(--
   var PRESETS = [{"key":"scrGroupSearch","label":"scrGroupSearch","desc":"SharePoint group/permissions search."},{"key":"scrManagePermissions","label":"scrManagePermissions","desc":"Manage library permissions."},{"key":"scrManageLibraries","label":"scrManageLibraries","desc":"Manage document libraries."},{"key":"scrAdminCreateLibrary","label":"scrAdminCreateLibrary","desc":"Admin screen that creates document libraries correctly and auto-registers them."},{"key":"scrEditLibraries","label":"scrEditLibraries","desc":"Edit library metadata."},{"key":"scrFilePlan","label":"scrFilePlan","desc":"File plan view."}];
   var PASS_KEY = "pa-yaml-pass-" + APP_SLUG;
   var PASS_TTL_DAYS = 30;
-
-  // theme toggle
-  (function () {
-    var key = "pa-theme", root = document.documentElement, btn = document.getElementById("theme-toggle");
-    function apply(t) { root.setAttribute("data-theme", t); btn.textContent = t === "dark" ? "\u2600\uFE0F" : "\uD83C\uDF19"; }
-    apply(localStorage.getItem(key) || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"));
-    btn.addEventListener("click", function () {
-      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      apply(next); localStorage.setItem(key, next);
-    });
-  })();
 
   var state = { password: null, data: { order: [], sections: {} }, activeKey: "app-onstart" };
 
@@ -177,7 +102,7 @@ textarea { width: 100%; min-height: 380px; resize: vertical; font-family: var(--
     var lab2 = document.createElement("div"); lab2.className = "tab-group-label"; lab2.textContent = "Screens"; list.appendChild(lab2);
     tabs.screens.forEach(addBtn);
     var addBtnEl = document.createElement("button");
-    addBtnEl.type = "button"; addBtnEl.id = "add-screen-btn"; addBtnEl.className = "add-btn";
+    addBtnEl.type = "button"; addBtnEl.id = "add-screen-btn"; addBtnEl.className = "btn";
     addBtnEl.textContent = "+ Add screen";
     addBtnEl.addEventListener("click", onAddScreen);
     list.appendChild(addBtnEl);
@@ -193,7 +118,10 @@ textarea { width: 100%; min-height: 380px; resize: vertical; font-family: var(--
     var section = state.data.sections[meta.key];
     document.getElementById("panel-title").textContent = meta.label;
     document.getElementById("panel-desc").textContent = meta.desc || "";
-    document.getElementById("panel-updated").textContent = fmtAgo(section && section.updated);
+    var upd = document.getElementById("panel-updated");
+    upd.textContent = fmtAgo(section && section.updated);
+    var hrs = section && section.updated ? (Date.now() - new Date(section.updated).getTime()) / 3600000 : null;
+    upd.className = "pill p-sm " + (hrs === null ? "p-late" : hrs < 72 ? "p-go" : "p-wait");
     document.getElementById("panel-content").value = (section && section.content) || "";
     document.getElementById("panel-status").textContent = "";
     var isPinnedOrPreset = PINNED.some(function (p) { return p.key === meta.key; }) || PRESETS.some(function (p) { return p.key === meta.key; });
@@ -208,7 +136,7 @@ textarea { width: 100%; min-height: 380px; resize: vertical; font-family: var(--
 
   function openVault() {
     document.getElementById("gate").style.display = "none";
-    document.getElementById("vault").className = "open";
+    document.getElementById("vault").className = "vault open";
     renderTabs();
     renderPanel();
   }
@@ -249,12 +177,13 @@ textarea { width: 100%; min-height: 380px; resize: vertical; font-family: var(--
       });
       if (!res.ok) throw new Error("save failed");
       state.data = await res.json();
+      statusEl.className = "save-status";
       statusEl.textContent = "Saved.";
       renderTabs();
       renderPanel();
     } catch (e) {
       statusEl.textContent = "Save failed - try again.";
-      statusEl.style.color = "var(--red)";
+      statusEl.className = "save-status err";
     }
   });
 
