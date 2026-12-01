@@ -83,7 +83,7 @@
         <div class="callout ok"><strong>Who gets it:</strong> the email goes from your own Outlook to your own address (whoever pressed the button), so each admin receives their own copy. It lists the names of Limited libraries, so only forward it to people who are allowed to see them. File counts come from the last saved stats scan, so run the stats flow and press Reload saved stats first if you need fresh numbers.</div>
         <div class="callout danger"><strong>Already imported the first version? The attachment arrived as a block of random-looking text (base64) instead of a readable CSV.</strong> The data inside was correct (574 libraries, all columns), but the flow encoded it one time too many. You do <strong>not</strong> need to re-import. In Power Automate: open <strong>FP-EmailLibraryCsv(App)</strong> &rarr; <strong>Edit</strong> &rarr; open the <strong>Send_Library_Report_Email</strong> step &rarr; click into the <strong>Attachments Content - 1</strong> box and delete what is in it &rarr; choose the <strong>Expression</strong> tab, paste the line below, press <strong>OK</strong> &rarr; <strong>Save</strong>. Then press the button again. New imports of the zip above already include this fix.
           <div class="code-card">
-            <div class="code-toolbar"><span>Attachments Content &middot; Expression</span><button onclick="copyCode(this)">Copy expression</button></div>
+            <div class="code-toolbar"><div class="code-meta"><span>Attachments Content &middot; Expression</span><span class="code-stamp" data-updated="2026-11-10T00:31:16Z">Code last changed 10/11/2026 00:31 GMT</span></div><button onclick="copyCode(this)">Copy expression</button></div>
             <pre>base64ToBinary(base64(concat(uriComponentToString('%EF%BB%BF'), triggerBody()?['CsvText'])))</pre>
           </div>
         </div>
@@ -194,7 +194,7 @@
         <h3>7. Paste App.OnStart v3.18</h3>
         <p>Select the <strong>App</strong> object (top of the tree, not any screen) &rarr; <strong>OnStart</strong> property &rarr; select all &rarr; paste this in full, replacing everything. <strong>v3.18</strong> adds Team/Sub-Team grouping to Group Search's own data (new <code>colGSTeamGroups</code>/<code>colGSSubTeamGroups</code>/<code>colGSExpandedTeams</code>/<code>colGSExpandedSubTeams</code>), needed by item 8 below &mdash; paste this one first.</p>
         <div class="code-card">
-          <div class="code-toolbar"><span>App.OnStart v3.18 &mdash; Updated 30 Sep 2026 16:30 BST</span><button onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>App.OnStart v3.18</span><span class="code-stamp" data-updated="2026-09-30T15:30:00Z">Code last changed 30/09/2026 16:30 BST</span></div><button onclick="copyCode(this)">Copy</button></div>
           <pre>Set(varTenantHost, "https://modgovuk.sharepoint.com");
 ClearCollect(colFilePlan, 'LibraryFilePlan');
 ClearCollect(
@@ -286,7 +286,7 @@ Set(varEditSaveStatus, "")</pre>
         </ol>
         <div class="callout warn">Same caveat as item 5 above: this flow was originally hand-built by me rather than round-tripped from a real export of your tenant, so the import screen might only offer "Create as new" instead of "Update." If so, cancel and tell me &mdash; the fallback is the one-click Designer edit: open the flow &rarr; click the final <strong>Response</strong> action &rarr; under its Body field, click <strong>"Use sample payload to generate schema"</strong> &rarr; paste in:
           <div class="code-card" style="margin-top:8px">
-            <div class="code-toolbar"><span>Sample Response payload</span><button onclick="copyCode(this)">Copy</button></div>
+            <div class="code-toolbar"><div class="code-meta"><span>Sample Response payload</span><span class="code-stamp" data-updated="2026-11-10T00:31:16Z">Code last changed 10/11/2026 00:31 GMT</span></div><button onclick="copyCode(this)">Copy</button></div>
             <pre>{
   "Results": [
     { "LibraryUrl": "/teams/1598/04_Training_ZZTest", "Title": "ZZTest", "ItemCount": 0, "Deleted": true }
@@ -359,7 +359,7 @@ Set(varEditSaveStatus, "")</pre>
         <p>In Power Automate, open <strong>Create Library (App)</strong> &rarr; Edit &rarr; click <strong>Create_FilePlan_Row</strong> to expand it &rarr; click into its <strong>Body</strong> box &rarr; select all, delete &rarr; paste this in as the replacement &rarr; Save. Existing action, existing field, no re-import needed.</p>
         <div class="callout warn">Saving the flow is not enough on its own &mdash; a Power App that already calls this flow keeps running the <strong>old</strong> logic until its own connection to the flow is refreshed. After saving, go into Power Apps Studio &rarr; Data panel &rarr; find <strong>Create Library (App)</strong> under your data sources &rarr; refresh it (remove and re-add if there's no direct refresh option). Do this after every flow edit, not just this one.</div>
         <div class="code-card">
-          <div class="code-toolbar"><span>v2.6 &mdash; Updated 12 Aug 2026 08:30 BST</span><button onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>v2.6</span><span class="code-stamp" data-updated="2026-08-12T07:30:00Z">Code last changed 12/08/2026 08:30 BST</span></div><button onclick="copyCode(this)">Copy</button></div>
           <pre>{
   "__metadata": { "type": "SP.Data.LibraryFilePlanListItem" },
   "Title": "@{triggerBody()?['DisplayName']}",
@@ -379,7 +379,7 @@ Set(varEditSaveStatus, "")</pre>
         <p><strong>Cause:</strong> this action asks SharePoint for every library with unique permissions, but never told it how many to return. SharePoint's <code>_api/web/lists</code> endpoint defaults to a page size of around 100 items per response and doesn't automatically continue to the next page &mdash; with enough lists on the site (including hidden/system ones counted before the filter narrows them down), the real Limited libraries near the end of that list never got reached, so the index silently stopped at whatever fit in the first page.</p>
         <p>In Power Automate, open <strong>Rebuild Permission Index</strong> &rarr; Edit &rarr; click <strong>Get_Unique_Perm_Libraries</strong> to expand it &rarr; click into its <strong>Uri</strong> box &rarr; add <code>&amp;$top=5000</code> to the end &rarr; Save. Existing action, one field, no re-import needed.</p>
         <div class="code-card">
-          <div class="code-toolbar"><span>v4.2 &mdash; Updated 13 Aug 2026 09:26 BST</span><button onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>v4.2</span><span class="code-stamp" data-updated="2026-08-13T08:26:00Z">Code last changed 13/08/2026 09:26 BST</span></div><button onclick="copyCode(this)">Copy</button></div>
           <pre>_api/web/lists?$filter=BaseTemplate eq 101 and Hidden eq false and HasUniqueRoleAssignments eq true&$select=Title,Id,RootFolder/ServerRelativeUrl&$expand=RootFolder&$top=5000</pre>
         </div>
         <div class="callout warn">This changes the flow's own logic, same as any other flow edit &mdash; refresh <strong>Rebuild Permission Index</strong>'s connection in the Power Apps Data panel afterward, then run the Rebuild button on the Admin screen once to repopulate the index with every library this time.</div>
@@ -405,13 +405,13 @@ Set(varEditSaveStatus, "")</pre>
           <li><strong>Add one column to <code>PermissionIndex</code>:</strong> SharePoint list settings &rarr; Create column &rarr; <code>LibraryId</code>, type Single line of text, Not Required.</li>
           <li><strong>Fix <code>Select_Libraries</code> first.</strong> This action runs right after <code>Get_Unique_Perm_Libraries</code> and reshapes its results down to just <code>Title</code> and <code>Url</code> before <code>Apply_to_each_Library</code> ever sees them &mdash; <code>Id</code> gets fetched from SharePoint one step earlier, then thrown away here. Open <code>Select_Libraries</code> &rarr; its Select box already has Title and Url mapped &rarr; add a third field:
             <div class="code-card">
-              <div class="code-toolbar"><span>New field in Select_Libraries</span><button onclick="copyCode(this)">Copy</button></div>
+              <div class="code-toolbar"><div class="code-meta"><span>New field in Select_Libraries</span><span class="code-stamp" data-updated="2026-11-10T00:31:16Z">Code last changed 10/11/2026 00:31 GMT</span></div><button onclick="copyCode(this)">Copy</button></div>
               <pre>Id &rarr; @item()?['Id']</pre>
             </div>
           </li>
           <li><strong>Edit the flow.</strong> Power Automate &rarr; <strong>FP - Rebuild Permission Index</strong> &rarr; Edit &rarr; find both <code>Create_Index_Row</code> and <code>Create_Nested_Index_Row</code> (inside <code>Apply_to_each_Assignment</code> &rarr; <code>If_Not_System_Group</code>, and inside the nested <code>If_SharePoint_Group</code> &rarr; <code>Apply_to_each_Nested_Member</code>) &rarr; click into each one's <strong>Body</strong> box &rarr; add one new line before the closing brace:
             <div class="code-card">
-              <div class="code-toolbar"><span>New line for both actions</span><button onclick="copyCode(this)">Copy</button></div>
+              <div class="code-toolbar"><div class="code-meta"><span>New line for both actions</span><span class="code-stamp" data-updated="2026-11-10T00:31:16Z">Code last changed 10/11/2026 00:31 GMT</span></div><button onclick="copyCode(this)">Copy</button></div>
               <pre>  "LibraryId": "@{items('Apply_to_each_Library')?['Id']}"</pre>
             </div>
             Same expression in both actions &mdash; <code>Apply_to_each_Library</code> is the outer loop both actions already run inside, so its <code>Id</code> is available in each without any new lookup, <strong>once step 2 above has put it there</strong>.
@@ -421,7 +421,7 @@ Set(varEditSaveStatus, "")</pre>
         </ol>
         <div class="callout ok"><strong>Confirmed live and working, per Allan, 26 Sep 2026.</strong> The button's formula:
           <div class="code-card" style="margin-top:8px">
-            <div class="code-toolbar"><span>Live on scrGroupSearch</span><button onclick="copyCode(this)">Copy</button></div>
+            <div class="code-toolbar"><div class="code-meta"><span>Live on scrGroupSearch</span><span class="code-stamp" data-updated="2026-11-10T00:31:16Z">Code last changed 10/11/2026 00:31 GMT</span></div><button onclick="copyCode(this)">Copy</button></div>
             <pre>Launch(varTenantHost & "/teams/1598/_layouts/15/user.aspx?obj=" & EncodeUrl("{" & ThisItem.LibraryId & "}") & ",doclib&List=" & EncodeUrl("{" & ThisItem.LibraryId & "}"))</pre>
           </div>
           Took three real bugs to get here, worth remembering if a similar "data's right but the app won't show it" symptom turns up again: a <code>Select</code> action silently dropping a field nothing downstream could see; <code>First(GroupedItems).Field</code> failing to surface a newly-added field even once genuinely fixed upstream (switched to a direct <code>LookUp</code> instead); and a URL needing the real site path plus proper percent-encoding, not just the tenant root and a literal <code>{guid}</code>.
@@ -438,14 +438,14 @@ Set(varEditSaveStatus, "")</pre>
           <li><strong>Trigger input</strong> (optional, not required): <code>SiteUrl</code>, type Text &mdash; same optional override pattern every other flow here uses.</li>
           <li><strong>Get_Libraries</strong> &mdash; HTTP request to SharePoint (or "Send an HTTP request to SharePoint" action): GET, Site Address = <code>coalesce(triggerBody()?['SiteUrl'], 'https://modgovuk.sharepoint.com/teams/1598')</code>, Uri:
             <div class="code-card">
-              <div class="code-toolbar"><span>Get_Libraries Uri</span><button onclick="copyCode(this)">Copy</button></div>
+              <div class="code-toolbar"><div class="code-meta"><span>Get_Libraries Uri</span><span class="code-stamp" data-updated="2026-11-10T00:31:16Z">Code last changed 10/11/2026 00:31 GMT</span></div><button onclick="copyCode(this)">Copy</button></div>
               <pre>_api/web/lists?$filter=BaseTemplate eq 101 and Hidden eq false&$select=Title,Created,ItemCount,RootFolder/ServerRelativeUrl&$expand=RootFolder&$top=5000</pre>
             </div>
             <code>&amp;$top=5000</code> is included from the start this time &mdash; the missing-libraries bug fixed in section 2b happened because an earlier flow forgot this on a similar query.
           </li>
           <li><strong>Select_LibraryStats</strong> &mdash; a Select action, From: <code>body('Get_Libraries')?['d']?['results']</code>, Map:
             <div class="code-card">
-              <div class="code-toolbar"><span>Select_LibraryStats map</span><button onclick="copyCode(this)">Copy</button></div>
+              <div class="code-toolbar"><div class="code-meta"><span>Select_LibraryStats map</span><span class="code-stamp" data-updated="2026-11-10T00:31:16Z">Code last changed 10/11/2026 00:31 GMT</span></div><button onclick="copyCode(this)">Copy</button></div>
               <pre>Url: item()?['RootFolder']?['ServerRelativeUrl']
 Created: item()?['Created']
 ItemCount: item()?['ItemCount']</pre>
@@ -458,7 +458,7 @@ ItemCount: item()?['ItemCount']</pre>
               <li><strong>If_Tracked</strong>: <code>length(body('Get_Existing_Row')?['d']?['results'])</code> greater than <code>0</code>.</li>
               <li>Inside "Yes": <strong>Update_LibraryFilePlan_Row</strong> &mdash; HTTP POST, Uri <code>_api/web/lists/getbytitle('LibraryFilePlan')/items(@{body('Get_Existing_Row')?['d']?['results'][0]?['Id']})</code>, Headers <code>Accept: application/json;odata=verbose</code>, <code>Content-Type: application/json;odata=verbose</code>, <code>IF-MATCH: *</code>, <code>X-HTTP-Method: MERGE</code> (standard SharePoint REST update syntax, not specific to this app), Body:
                 <div class="code-card">
-                  <div class="code-toolbar"><span>Update_LibraryFilePlan_Row body</span><button onclick="copyCode(this)">Copy</button></div>
+                  <div class="code-toolbar"><div class="code-meta"><span>Update_LibraryFilePlan_Row body</span><span class="code-stamp" data-updated="2026-11-10T00:31:16Z">Code last changed 10/11/2026 00:31 GMT</span></div><button onclick="copyCode(this)">Copy</button></div>
                   <pre>{
   "__metadata": { "type": "SP.Data.LibraryFilePlanListItem" },
   "LibraryCreated": "@{items('Apply_to_each_Library')?['Created']}",
@@ -552,7 +552,7 @@ ItemCount: item()?['ItemCount']</pre>
         <h3>Data connections</h3>
         <p>Data panel &rarr; Add data &rarr; add these before pasting any screen YAML:</p>
         <div class="code-card">
-          <div class="code-toolbar"><span>v4.3 &mdash; Updated 13 Aug 2026 10:23 BST</span><button onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>v4.3</span><span class="code-stamp" data-updated="2026-08-13T09:23:00Z">Code last changed 13/08/2026 10:23 BST</span></div><button onclick="copyCode(this)">Copy</button></div>
           <pre>'LibraryFilePlan'          (SharePoint → your main site → LibraryFilePlan)
 'PermissionIndex'          (SharePoint → your main site → PermissionIndex)
 'Create Library (App)'     (search Power Automate flows in Add data)
@@ -628,7 +628,7 @@ ItemCount: item()?['ItemCount']</pre>
 
         <h3>Paste onto scrFilePlan</h3>
         <div class="code-card">
-          <div class="code-toolbar"><span>v4.3 &mdash; Updated 13 Aug 2026 10:23 BST</span><button onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>v4.3</span><span class="code-stamp" data-updated="2026-08-13T09:23:00Z">Code last changed 13/08/2026 10:23 BST</span></div><button onclick="copyCode(this)">Copy</button></div>
           <pre>Screens:
   scrFilePlan:
     Children:
@@ -701,7 +701,7 @@ ItemCount: item()?['ItemCount']</pre>
         </div>
         <h3>Paste onto scrGroupSearch</h3>
         <div class="code-card">
-          <div class="code-toolbar"><span>v4.3 &mdash; Updated 13 Aug 2026 10:23 BST</span><button onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>v4.3</span><span class="code-stamp" data-updated="2026-08-13T09:23:00Z">Code last changed 13/08/2026 10:23 BST</span></div><button onclick="copyCode(this)">Copy</button></div>
           <pre>Screens:
   scrGroupSearch:
     Children:
@@ -774,7 +774,7 @@ ItemCount: item()?['ItemCount']</pre>
         </div>
         <h3>Paste onto scrAdminCreateLibrary</h3>
         <div class="code-card">
-          <div class="code-toolbar"><span>v4.3 &mdash; Updated 13 Aug 2026 10:23 BST</span><button onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>v4.3</span><span class="code-stamp" data-updated="2026-08-13T09:23:00Z">Code last changed 13/08/2026 10:23 BST</span></div><button onclick="copyCode(this)">Copy</button></div>
           <pre>Screens:
   scrAdminCreateLibrary:
     Children:
@@ -847,7 +847,7 @@ ItemCount: item()?['ItemCount']</pre>
         </div>
         <h3>Paste onto scrManagePermissions</h3>
         <div class="code-card">
-          <div class="code-toolbar"><span>v4.3 &mdash; Updated 13 Aug 2026 10:23 BST</span><button onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>v4.3</span><span class="code-stamp" data-updated="2026-08-13T09:23:00Z">Code last changed 13/08/2026 10:23 BST</span></div><button onclick="copyCode(this)">Copy</button></div>
           <pre>Screens:
   scrManagePermissions:
     Children:
@@ -920,7 +920,7 @@ ItemCount: item()?['ItemCount']</pre>
         </div>
         <h3>Paste onto scrManageLibraries</h3>
         <div class="code-card">
-          <div class="code-toolbar"><span>v4.3 &mdash; Updated 13 Aug 2026 10:23 BST</span><button onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>v4.3</span><span class="code-stamp" data-updated="2026-08-13T09:23:00Z">Code last changed 13/08/2026 10:23 BST</span></div><button onclick="copyCode(this)">Copy</button></div>
           <pre>Screens:
   scrManageLibraries:
     Children:
@@ -993,7 +993,7 @@ ItemCount: item()?['ItemCount']</pre>
         </div>
         <h3>Paste onto scrEditLibraries</h3>
         <div class="code-card">
-          <div class="code-toolbar"><span>v4.3 &mdash; Updated 13 Aug 2026 10:23 BST</span><button onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>v4.3</span><span class="code-stamp" data-updated="2026-08-13T09:23:00Z">Code last changed 13/08/2026 10:23 BST</span></div><button onclick="copyCode(this)">Copy</button></div>
           <pre>Screens:
   scrEditLibraries:
     Children:
@@ -1146,34 +1146,8 @@ async function copyCode(btn) {
   }
 }
 </script>
-  <script>
-    (function () {
-      var RECENT_WINDOW_MS = 48 * 60 * 60 * 1000; // 48 hours - past this, no pill, just the plain stamp
-      var now = Date.now();
-
-      function formatAge(ms) {
-        var mins = Math.round(ms / 60000);
-        if (mins < 1) return 'just now';
-        if (mins < 60) return mins + 'm ago';
-        var hours = Math.round(mins / 60);
-        if (hours < 24) return hours + 'h ago';
-        return Math.round(hours / 24) + 'd ago';
-      }
-
-      document.querySelectorAll('.code-stamp[data-updated]').forEach(function (stamp) {
-        var updated = new Date(stamp.getAttribute('data-updated')).getTime();
-        if (isNaN(updated)) return;
-        var age = now - updated;
-        if (age >= 0 && age < RECENT_WINDOW_MS) {
-          var pill = document.createElement('span');
-          pill.className = 'update-pill';
-          pill.textContent = 'Updated ' + formatAge(age);
-          stamp.after(pill);
-        }
-      });
-    })();
-  </script>
-<script src="https://powerapps.pages.dev/assets/pills.js"></script>
+  <script src="https://powerapps.pages.dev/assets/pills.js"></script>
+<script src="https://powerapps.pages.dev/assets/stamps.js"></script>
 <script src="https://powerapps.pages.dev/assets/guide.js"></script>
 </body>
 </html>
