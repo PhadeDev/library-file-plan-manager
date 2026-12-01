@@ -1,81 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>PowerApps – scrEditLibraries – v2.4  —  Built 26 Sep 2026  04:15 BST</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #0f0f1a;
-      color: #e8e8f0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      gap: 20px;
-    }
-    h1 { font-size: 1.4rem; font-weight: 400; color: #a0a0c0; }
-    .name { font-size: 1.1rem; font-weight: 600; color: #c8b8ff; }
-    .version-badge {
-      display: inline-block;
-      background: #1a2a1a;
-      border: 1px solid #2a7d4e;
-      color: #4caf7d;
-      font-family: 'Cascadia Code', 'Consolas', monospace;
-      font-size: 0.95rem;
-      font-weight: 700;
-      padding: 6px 18px;
-      border-radius: 20px;
-      letter-spacing: 0.5px;
-    }
-    button {
-      padding: 14px 36px;
-      font-size: 1.1rem;
-      background: #7c4dff;
-      color: white;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    button:hover { background: #6a3de8; }
-    button:active { background: #5830cc; }
-    #status {
-      font-size: 0.9rem;
-      color: #888;
-      min-height: 1.2em;
-      transition: color 0.2s;
-    }
-    #status.ok { color: #4caf7d; }
-    #status.err { color: #e85555; }
-    .info {
-      font-size: 0.8rem;
-      color: #555;
-      margin-top: 8px;
-      text-align: center;
-      line-height: 1.6;
-    }
-    .preview {
-      width: min(720px, calc(100vw - 48px));
-      background: #1a1a2e;
-      border: 1px solid #2a2a3a;
-      border-radius: 8px;
-      padding: 12px 14px;
-      color: #bfc7e8;
-      font-family: 'Cascadia Code', 'Consolas', monospace;
-      font-size: 0.78rem;
-      line-height: 1.45;
-      white-space: pre-wrap;
-      text-align: left;
-    }
-  </style>
+  <script src="https://powerapps.pages.dev/assets/theme.js"></script>
+<link rel="stylesheet" href="https://powerapps.pages.dev/assets/site.css">
 </head>
-<body>
+<body class="copy-page">
   <h1>PowerApps Screen</h1>
   <div class="name">scrEditLibraries</div>
   <div class="version-badge">v2.4  —  Built 26 Sep 2026  04:15 BST</div>
@@ -118,7 +53,7 @@
         status.textContent = 'Clipboard blocked — select the text below and copy manually.';
         status.className = 'err';
         const pre = document.createElement('pre');
-        pre.style = 'font-size:9px;max-height:200px;overflow:auto;background:#1a1a2e;padding:8px;border-radius:6px;text-align:left;';
+        pre.className = 'fallback';
         pre.textContent = yaml;
         document.body.appendChild(pre);
       }

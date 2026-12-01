@@ -1,139 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Library &amp; File Plan Manager — PowerApps</title>
-  <style>
-    :root {
-      --bg: #f6f8fb;
-      --paper: #ffffff;
-      --ink: #172033;
-      --muted: #637084;
-      --line: #d9e1ec;
-      --primary: #004e42;
-      --primary-soft: #e8f4ef;
-      --green: #1f7a4d;
-      --amber: #a86500;
-      --red: #a33a3a;
-      --code-bg: #111827;
-      --code-ink: #f8fafc;
-      --callout-warn-bg: #fff7e8;
-      --callout-ok-bg: #edf8f2;
-      --callout-danger-bg: #fdeeee;
-      --table-head-bg: #eef3f8;
-      --table-head-ink: #26364d;
-      --code-pill-bg: #eef3f8;
-      --code-pill-border: #dce5f0;
-      --link-card-bg: #fbfdff;
-      --radius: 10px;
-      --shadow: 0 12px 32px rgba(20, 34, 56, .10);
-      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #0f1520; --paper: #161d2b; --ink: #e8ecf3; --muted: #93a1b8; --line: #2a3347;
-        --primary: #4fd1a5; --primary-soft: rgba(79,209,165,.14); --green: #52c98a; --amber: #d9a441; --red: #e2726f;
-        --callout-warn-bg: rgba(217,164,65,.14); --callout-ok-bg: rgba(82,201,138,.14); --callout-danger-bg: rgba(226,114,111,.14);
-        --table-head-bg: #1c2434; --table-head-ink: #cdd6e6;
-        --code-pill-bg: #1c2434; --code-pill-border: #34405a;
-        --link-card-bg: #1c2434;
-      }
-    }
-    :root[data-theme="dark"] {
-      --bg: #0f1520; --paper: #161d2b; --ink: #e8ecf3; --muted: #93a1b8; --line: #2a3347;
-      --primary: #4fd1a5; --primary-soft: rgba(79,209,165,.14); --green: #52c98a; --amber: #d9a441; --red: #e2726f;
-      --callout-warn-bg: rgba(217,164,65,.14); --callout-ok-bg: rgba(82,201,138,.14); --callout-danger-bg: rgba(226,114,111,.14);
-      --table-head-bg: #1c2434; --table-head-ink: #cdd6e6;
-      --code-pill-bg: #1c2434; --code-pill-border: #34405a;
-      --link-card-bg: #1c2434;
-    }
-    #theme-toggle {
-      position: fixed; top: 14px; right: 14px; z-index: 50;
-      width: 40px; height: 40px; border-radius: 50%;
-      border: 1px solid var(--line); background: var(--paper); color: var(--ink);
-      font-size: 1.1rem; cursor: pointer; box-shadow: var(--shadow);
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.6; }
-    a { color: var(--primary); }
-    .shell { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 24px; max-width: 1440px; margin: 0 auto; padding: 24px; }
-    aside {
-      position: sticky; top: 18px; align-self: start; max-height: calc(100vh - 36px); overflow: auto;
-      background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px;
-    }
-    aside h2 { margin: 0 0 4px; font-size: 1.05rem; }
-    aside p { margin: 0 0 14px; color: var(--muted); font-size: .9rem; }
-    nav { display: grid; gap: 4px; }
-    nav a { text-decoration: none; color: var(--muted); border-radius: 8px; padding: 7px 9px; font-size: .9rem; }
-    nav a:hover { background: var(--primary-soft); color: var(--primary); }
-    main { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 30px; }
-    .topline { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
-    .pill {
-      display: inline-flex; align-items: center; min-height: 28px; padding: 4px 10px; border-radius: 999px;
-      background: var(--primary-soft); color: var(--primary); font-size: .82rem; font-weight: 700;
-    }
-    h1 { margin: 0 0 8px; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; }
-    .lead { margin: 0 0 24px; max-width: 860px; color: var(--muted); font-size: 1.05rem; }
-    section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 26px; }
-    section:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
-    h2 { margin: 0 0 12px; font-size: 1.5rem; }
-    h3 { margin: 24px 0 10px; font-size: 1.1rem; }
-    .callout { border-left: 4px solid var(--primary); background: var(--primary-soft); border-radius: 8px; padding: 14px 16px; margin: 16px 0; }
-    .callout.warn { border-left-color: var(--amber); background: var(--callout-warn-bg); }
-    .callout.ok { border-left-color: var(--green); background: var(--callout-ok-bg); }
-    .callout.danger { border-left-color: var(--red); background: var(--callout-danger-bg); }
-    .callout ol, .callout ul { margin: 0; }
-    table { width: 100%; border-collapse: collapse; margin: 14px 0 22px; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; }
-    th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; font-size: .88rem; }
-    th { background: var(--table-head-bg); color: var(--table-head-ink); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
-    tr:last-child td { border-bottom: 0; }
-    code { font-family: var(--mono); background: var(--code-pill-bg); border: 1px solid var(--code-pill-border); border-radius: 6px; padding: 1px 5px; font-size: .9em; }
-    .code-card { background: var(--code-bg); color: var(--code-ink); border-radius: 10px; overflow: hidden; margin: 14px 0 22px; }
-    .code-toolbar { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,.12); color: #cbd5e1; font-size: .85rem; }
-    .code-toolbar button { border: 0; border-radius: 8px; padding: 7px 10px; font-weight: 700; background: var(--primary-soft); color: var(--primary); cursor: pointer; font-family: var(--sans); font-size: .82rem; }
-    .code-toolbar button.ok { background: var(--callout-ok-bg); color: var(--green); }
-    pre { margin: 0; padding: 16px; overflow: auto; white-space: pre; font-family: var(--mono); font-size: .88rem; line-height: 1.55; }
-    ul, ol { padding-left: 1.3rem; }
-    li { margin: 6px 0; }
-    .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
-    .link-card { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 16px; background: var(--link-card-bg); text-decoration: none; }
-    .link-card strong { color: var(--ink); display: block; font-size: 1rem; }
-    .link-card p { color: var(--muted); font-size: .85rem; margin: 4px 0 0; line-height: 1.4; }
-    .link-card .open { color: var(--primary); font-size: .85rem; font-weight: 700; }
-    .pill.warn { background: var(--callout-warn-bg); color: var(--amber); }
-    .ver { display: block; color: var(--muted); font-size: .76rem; font-family: var(--mono); margin-top: 6px; }
-    @media (max-width: 860px) {
-      .shell { display: block; padding: 12px; }
-      aside { position: static; margin-bottom: 14px; }
-      main { padding: 18px; }
-      table { display: block; overflow-x: auto; }
-    }
-      .update-pill {
-      display: inline-flex; align-items: center; gap: 4px;
-      margin-left: 8px; padding: 2px 8px; border-radius: 999px;
-      background: var(--callout-ok-bg); color: var(--green);
-      font-size: .72rem; font-weight: 800; white-space: nowrap;
-    }
-    .update-pill::before { content: "●"; font-size: .6rem; }
-.code-stamp { display: inline-block; color: var(--muted); font-size: .8rem; padding: 8px 12px; }
-</style>
+  <script src="https://powerapps.pages.dev/assets/theme.js"></script>
+<link rel="stylesheet" href="https://powerapps.pages.dev/assets/site.css">
 </head>
-<body>
-  <button id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
-  <script>
-  (function(){
-    var key='pa-theme', root=document.documentElement, btn=document.getElementById('theme-toggle');
-    function apply(t){root.setAttribute('data-theme',t);btn.textContent=t==='dark'?'☀️':'🌙';}
-    apply(localStorage.getItem(key)||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
-    btn.addEventListener('click',function(){
-      var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
-      apply(next); localStorage.setItem(key,next);
-    });
-  })();
-  </script>
+<body class="guide">
+<a class="skip" href="#main">Skip to the content</a>
   <div class="shell">
     <aside>
       <h2>Library &amp; File Plan Manager</h2>
@@ -141,11 +16,11 @@
       <nav>
         <a href="https://powerapps.pages.dev/">&larr; Guide library</a>
         <a href="yaml.html" style="font-weight:800;">📋 Screen YAML Vault</a>
-        <a href="#create-wizard" style="font-weight:800;color:var(--green);">Create Library wizard (v2.1)</a>
-        <a href="#report-controls" style="font-weight:800;color:var(--green);">Email CSV button (v2.10)</a>
-        <a href="#rename-url-test" style="font-weight:800;color:var(--green);">Rename a library URL (v2.12)</a>
+        <a href="#create-wizard" style="font-weight:800;color:var(--go);">Create Library wizard (v2.1)</a>
+        <a href="#report-controls" style="font-weight:800;color:var(--go);">Email CSV button (v2.10)</a>
+        <a href="#rename-url-test" style="font-weight:800;color:var(--go);">Rename a library URL (v2.12)</a>
         <a href="#housekeeping-restore">Original housekeeping setup</a>
-        <a href="#action-items" style="font-weight:800;color:var(--green);">▶ Everything Left To Do</a>
+        <a href="#action-items" style="font-weight:800;color:var(--go);">▶ Everything Left To Do</a>
         <a href="#lists">1. SharePoint Lists</a>
         <a href="#flow-fix">2. Flow Field Fix</a>
         <a href="#flow-fix-2">2b. Missing Libraries Fix</a>
@@ -163,10 +38,10 @@
       </nav>
     </aside>
 
-    <main>
+    <main id="main">
       <div class="topline">
         <span class="pill">v5.13</span>
-        <span class="pill">Updated 21 Oct 2026</span>
+        <span class="pill" data-pill-updated="2026-11-10T00:31:16Z" data-git="@app:library-file-plan-manager:docs/index.html"></span>
         <span class="pill">5 screens live</span>
         <span class="pill warn">1 designed, never built</span>
         <a class="pill" href="yaml.html" style="text-decoration:none;">📋 Screen YAML Vault →</a>
@@ -264,7 +139,7 @@
           <li>Save. Nothing further needed here &mdash; the flow edit in item 4 below is what actually starts writing values into it.</li>
         </ol>
 
-        <h3>2. scrAdminCreateLibrary <span style="font-weight:400;color:var(--muted);font-size:.85rem">&mdash; superseded: see &ldquo;Create Library, rebuilt as a three-step wizard (v2.0)&rdquo; at the top of this guide</span></h3>
+        <h3>2. scrAdminCreateLibrary <span style="font-weight:400;color:var(--muted);font-size:1.05rem">&mdash; superseded: see &ldquo;Create Library, rebuilt as a three-step wizard (v2.0)&rdquo; at the top of this guide</span></h3>
         <p>Self-contained, no flow changes needed &mdash; safe to do any time, independent of everything else in this list. Auto-prefixes the Technical Name with the selected Team's own number (Team 4 &rarr; <code>04_</code>), plus an optional "Extra prefix" field (Team 4 + <code>SOP</code> + extra field <code>04_03</code> &rarr; final name <code>04_04_03_SOP</code>). <strong>v1.13 fixes real bugs found testing v1.12:</strong> the prefix now applies to the Display Name too, not just the Technical Name (so the library's visible title matches its URL, not just "Test" while the URL says <code>14_Test</code>); the Team dropdown and every text field now have a visible white fill and border, instead of blending into the grey page background; the Sub-Team label no longer wraps and overlaps the field below it; and the queue list now shows the actual computed result under each entry (e.g. <code>14_04_03_SOP</code>, or "registers &lt;existing title&gt;" for a Register-Only row), not just the team name.</p>
         <ol>
           <li>Power Apps Studio &rarr; open <strong>scrAdminCreateLibrary</strong> &rarr; delete it.</li>
@@ -398,10 +273,10 @@ Set(varEditSaveStatus, "")</pre>
         </ol>
         <div class="callout ok">The "35 libraries" count you'll see here is correct, not a bug &mdash; Group Search only ever indexes libraries with genuinely unique/broken permissions (mostly Limited ones). Every normal library inherits identical site-wide permissions, so there's nothing library-specific to search there; indexing all 500+ would just be noise.</div>
 
-        <h3>9. scrManageLibraries v2.8 <span style="font-weight:400;color:var(--muted);font-size:.85rem">&mdash; confirmed pasted, per Allan 01 Oct 2026</span></h3>
+        <h3>9. scrManageLibraries v2.8 <span style="font-weight:400;color:var(--muted);font-size:1.05rem">&mdash; confirmed pasted, per Allan 01 Oct 2026</span></h3>
         <p>Adds the third badge state that Group Search structurally can't show: a library <strong>flagged or named Limited whose permissions are still fully inherited</strong> &mdash; a real inconsistency worth catching, shown as a red triangle, distinct from the red padlock (genuinely Limited) and the amber pencil (permissions customised, nothing marks it Limited). A new legend line under the screen title explains all three. Nothing outstanding here &mdash; <a href="screens/scrManageLibraries.html?v=2.8">the paste page</a> stays up for reference, or for re-pasting from scratch if the screen ever needs rebuilding.</p>
 
-        <h3>10. FP-DeleteLibraries(App) <span style="font-weight:400;color:var(--muted);font-size:.85rem">&mdash; optional, low priority</span></h3>
+        <h3>10. FP-DeleteLibraries(App) <span style="font-weight:400;color:var(--muted);font-size:1.05rem">&mdash; optional, low priority</span></h3>
         <p>Not urgent &mdash; deprioritised by Allan ("deleting libraries matters far less than creating them"), included here so it's not lost, do it whenever. This flow's <code>Response</code> action has no declared schema, so Power Apps can't infer the shape of anything inside <code>Results</code> until the flow has actually produced one real sample to learn from &mdash; every field shows as type "Error" until then, which is exactly the error scrManageLibraries hit the first time this flow was ever called. <a href="https://github.com/PhadeDev/library-file-plan-manager/raw/main/flows/DeleteLibraries_SchemaFix_flow_import.zip">DeleteLibraries_SchemaFix_flow_import.zip</a> adds the schema directly &mdash; no manual clicking required.</p>
         <ol>
           <li>Power Automate &rarr; <strong>My flows</strong> &rarr; <strong>"..."</strong> next to <strong>FP-DeleteLibraries(App)</strong> &rarr; <strong>Import</strong> &rarr; <strong>Import Package (Legacy)</strong>.</li>
@@ -1298,5 +1173,7 @@ async function copyCode(btn) {
       });
     })();
   </script>
+<script src="https://powerapps.pages.dev/assets/pills.js"></script>
+<script src="https://powerapps.pages.dev/assets/guide.js"></script>
 </body>
 </html>
