@@ -12,12 +12,12 @@
   <div class="shell">
     <aside>
       <h2>Library &amp; File Plan Manager</h2>
-      <p>v5.14 build guide. Latest fixes: wizard memory, LTD suffixes, File Plan order.</p>
+      <p>v5.15 build guide. Latest fixes: wizard memory, LTD suffixes, File Plan order, helper text size.</p>
       <nav>
         <a href="https://powerapps.pages.dev/">&larr; Guide library</a>
         <a href="yaml.html" style="font-weight:800;">📋 Screen YAML Vault</a>
         <a href="#latest-fixes" style="font-weight:800;color:var(--go);">Latest fixes (03/12/2026)</a>
-        <a href="#create-wizard" style="font-weight:800;color:var(--go);">Create Library wizard (v2.2)</a>
+        <a href="#create-wizard" style="font-weight:800;color:var(--go);">Create Library wizard (v2.3)</a>
         <a href="#report-controls" style="font-weight:800;color:var(--go);">Email CSV button (v2.10)</a>
         <a href="#rename-url-test" style="font-weight:800;color:var(--go);">Rename a library URL (v2.12)</a>
         <a href="#housekeeping-restore">Original housekeeping setup</a>
@@ -41,7 +41,7 @@
 
     <main id="main">
       <div class="topline">
-        <span class="pill">v5.14</span>
+        <span class="pill">v5.15</span>
         <span class="pill" data-pill-updated="2026-11-10T00:31:16Z" data-git="@app:library-file-plan-manager:docs/index.html"></span>
         <span class="pill">5 screens live</span>
         <span class="pill warn">1 designed, never built</span>
@@ -51,15 +51,16 @@
       <p class="lead">SharePoint permissions map (file-plan style, grouped by team) + an admin screen that creates document libraries correctly and registers them automatically, so nothing gets forgotten again.</p>
 
       <section id="latest-fixes">
-        <h2>Latest fixes (03/12/2026): two screens to repaste</h2>
+        <h2>Latest fixes (03/12/2026 and 04/12/2026): two screens to repaste</h2>
         <ol>
           <li><strong>Create Library now remembers where you were.</strong> If you click File Plan, Group Search or any other button across the top while filling in a library, then come back, your answers and the step you were on are still there. Before, opening the screen wiped them.</li>
           <li><strong>Limited libraries always get the suffixes.</strong> When the Limited switch is on, <code>(LTD)</code> is added to the end of the library name and <code>_LTD</code> to the end of its web address automatically (for example <code>14_Information Testing (LTD)</code> and <code>14_Information_Testing_LTD</code>). It will not add them twice if you already typed them. The preview on step 2, the review box on step 3 and the waiting list all show the final names. If the suffix would push the web address past 100 characters, Add to list is switched off with a message.</li>
           <li><strong>File Plan keeps its order when you press Refresh.</strong> Sub-groups stay at the top and loose libraries (not in a sub-group) stay at the bottom. The cause was a mismatch: the app sorted loose libraries last when it started, but the File Plan screen's own rebuild (used by Refresh, and also by search and clearing the search) sorted them first. All three places now agree.</li>
+          <li><strong>Helper text fits its boxes (v2.3).</strong> The explanation text under the Create Library fields was too big for the narrow Sub-Team and Extra prefix columns and for several other boxes, and a repaste put it back to its original size each time. The two narrow columns are now 10-point with shorter wording, every other explanation is 11-point in a slightly taller box, and the longest ones (web address, Limited, Permission Index) were trimmed to fit. Your own size-9 edits will be replaced by this, so you should not need to repeat them.</li>
         </ol>
         <h3>Apply it</h3>
         <ol>
-          <li><a href="screens/scrAdminCreateLibrary-v2.2.html?v=2.2"><strong>Create Library v2.2 copy page</strong></a>: copy the YAML, delete <code>scrAdminCreateLibrary</code>, paste the whole copied YAML.</li>
+          <li><a href="screens/scrAdminCreateLibrary-v2.3.html?v=2.3"><strong>Create Library v2.3 copy page</strong></a>: copy the YAML, delete <code>scrAdminCreateLibrary</code>, paste the whole copied YAML.</li>
           <li><a href="screens/scrFilePlan-v2.13.html?v=2.13"><strong>File Plan v2.13 copy page</strong></a>: copy the YAML, delete <code>scrFilePlan</code>, paste the whole copied YAML.</li>
           <li>No flows, data sources or App.OnStart changes are needed.</li>
         </ol>
@@ -67,7 +68,7 @@
       </section>
 
       <section id="create-wizard">
-        <h2>Create Library, rebuilt as a three-step wizard (v2.2)</h2>
+        <h2>Create Library, rebuilt as a three-step wizard (v2.3)</h2>
         <p>The old Create Library screen put every box on one page, so it was hard to see what each one was for. The wizard asks for one thing at a time, with plain-English help text printed under every box (not hidden in tooltips), and a live preview of exactly what will be created. It remembers your progress if you leave the screen and come back.</p>
         <ol>
           <li><strong>Where it belongs:</strong> nothing is selected to start with. You pick <em>Create a new library</em> or <em>Add one that already exists</em>, and only then does the rest of the form appear: the Team, an optional Sub-Team and an optional Extra prefix, each with a short explanation and a line showing how the name and web address will start.</li>
@@ -78,7 +79,7 @@
         <div class="callout ok"><strong>Same behaviour underneath:</strong> it uses the same <strong>Create Library (App)</strong> flow as before and sends it the same details, so no flow change or re-import is needed. The name and web address still start with the team number and the optional extra prefix (for example Team 04 with extra prefix 04_03 gives 04_04_03_...).</div>
         <h3>Apply it</h3>
         <ol>
-          <li><a href="screens/scrAdminCreateLibrary-v2.2.html?v=2.2"><strong>Open the v2.2 full-screen copy page</strong></a>, copy its YAML, delete <code>scrAdminCreateLibrary</code>, then paste the whole copied YAML as you normally do. No App.OnStart change and nothing to add in the Data pane.</li>
+          <li><a href="screens/scrAdminCreateLibrary-v2.3.html?v=2.3"><strong>Open the v2.3 full-screen copy page</strong></a>, copy its YAML, delete <code>scrAdminCreateLibrary</code>, then paste the whole copied YAML as you normally do. No App.OnStart change and nothing to add in the Data pane.</li>
           <li>Open Create Library and try it with a <strong>test library</strong> from start to finish, including with the Limited switch on. Check the preview shows the name and web address you expect before pressing Create.</li>
         </ol>
       </section>
@@ -592,10 +593,10 @@ ItemCount: item()?['ItemCount']</pre>
               <span class="ver">v2.13 &mdash; 03 Dec 2026 &mdash; draft, not yet pasted (v2.12 pasted by you)</span></div>
             <div class="open">Copy YAML &rarr;</div>
           </a>
-          <a class="link-card" href="screens/scrAdminCreateLibrary-v2.2.html?v=2.2">
+          <a class="link-card" href="screens/scrAdminCreateLibrary-v2.3.html?v=2.3">
             <div><span class="pill">Screen 2</span><strong style="margin-top:8px;display:block">scrAdminCreateLibrary</strong>
               <p>Restricted to the admin email list. A three-step wizard (Where it belongs, Name it, Options and review) with visible plain-English help text under every box and a live preview. Nothing is selected at the start: you choose between creating a new library and adding an existing one, and the form appears. You type the library name once and the web address name is filled in for you, ready to edit. Libraries wait in a list on the right and are created together with one button. The Permission Index button has a plain explanation of what it does and when to press it. v2.2: it remembers your answers and step if you leave the screen and come back, and the Limited switch adds (LTD) to the name and _LTD to the web address automatically. Same Create Library (App) flow underneath, so no flow change.</p>
-              <span class="ver">v2.2 &mdash; 03 Dec 2026 &mdash; draft, not yet pasted (v2.1 pasted by you)</span></div>
+              <span class="ver">v2.3 &mdash; 04 Dec 2026 &mdash; helper text resized to fit its boxes; draft, not yet pasted (v2.2: remembers progress and adds the LTD suffixes)</span></div>
             <div class="open">Copy YAML &rarr;</div>
           </a>
           <a class="link-card" href="screens/scrGroupSearch.html?v=3.16">

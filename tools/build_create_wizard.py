@@ -43,7 +43,7 @@ INK, GREY, MUTED = "RGBA(30, 30, 45, 1)", "RGBA(90, 90, 105, 1)", "RGBA(120, 120
 PURPLE = "RGBA(83, 42, 69, 1)"
 ADMIN = "varIsAdmin"
 
-def label(name, text, x, y, w, h, size=12, color=GREY, weight=None, visible=ADMIN, align=None, fill=None, ind=6):
+def label(name, text, x, y, w, h, size=11, color=GREY, weight=None, visible=ADMIN, align=None, fill=None, ind=6):
     p = {'Color': color if color.startswith('=') else '=' + color, 'Font': OPEN, 'Height': '=%s' % h, 'Size': '=%s' % size,
          'Text': text if text.startswith('=') else '=' + text, 'Visible': '=' + visible, 'Width': '=%s' % w, 'X': '=%s' % x, 'Y': '=%s' % y}
     if weight: p['FontWeight'] = '=FontWeight.' + weight
@@ -102,7 +102,7 @@ header = ("Screens:\n  scrAdminCreateLibrary:\n    Properties:\n      Fill: =RGB
 
 # ---------------------------------------------------------------- title + access denied
 blocks.append(label('lblTitle_1', '="Create a library"', 32, 84, 700, 36, size=22, color=INK, weight='Semibold', visible='true'))
-blocks.append(label('lblWizardIntro', '="Answer three short steps for each library. Add as many as you like to the list on the right, then create them all at once."', 32, 120, 1100, 24, color=MUTED, visible=ADMIN))
+blocks.append(label('lblWizardIntro', '="Answer three short steps for each library. Add as many as you like to the list on the right, then create them all at once."', 32, 120, 1100, 24, size=12, color=MUTED, visible=ADMIN))
 blocks.append(patch(get_block('recAccessDeniedBg'), Y='=150'))
 blocks.append(patch(get_block('lblAccessDenied'), Y='=150'))
 
@@ -131,16 +131,16 @@ blocks.append(button('btnModeNew', '="Create a new library"', IX, 302, 328, 44, 
                      appearance='=If(varModeChosen && !varRegisterOnly, ButtonAppearance.Primary, ButtonAppearance.Outline)'))
 blocks.append(button('btnModeExisting', '="Add one that already exists"', IX + 344, 302, 328, 44, '=Set(varRegisterOnly, true); Set(varModeChosen, true)', S1,
                      appearance='=If(varModeChosen && varRegisterOnly, ButtonAppearance.Primary, ButtonAppearance.Outline)'))
-blocks.append(label('lblModeHint', '="Pick one of the two options above to continue."', IX, 362, IW, 24, size=13, color=PURPLE, weight='Semibold', visible=S1 + ' && !varModeChosen'))
+blocks.append(label('lblModeHint', '="Pick one of the two options above to continue."', IX, 362, IW, 26, size=13, color=PURPLE, weight='Semibold', visible=S1 + ' && !varModeChosen'))
 blocks.append(label('lblTeamLbl', '="Team"', IX, 362, IW, 22, size=13, color=INK, weight='Semibold', visible=S1F))
-blocks.append(label('lblTeamHelp', '="Which team owns this library? The team number, for example 04, becomes the start of the library name and web address."', IX, 384, IW, 36, visible=S1F))
+blocks.append(label('lblTeamHelp', '="Which team owns this library? The team number, for example 04, becomes the start of the library name and web address."', IX, 384, IW, 38, visible=S1F))
 blocks.append(ctl('drpTeam', 'ModernDropdown@1.0.3', {'BorderColor': '=RGBA(200, 202, 214, 1)', 'BorderThickness': '=1', 'Color': '=' + INK, 'Fill': '=RGBA(255, 255, 255, 1)',
                   'Height': '=44', 'ItemDisplayText': '=ThisItem.Value', 'Items': '=Choices(LibraryFilePlan.Team)', 'Visible': '=' + S1F, 'Width': '=%d' % IW, 'X': '=%d' % IX, 'Y': '=422'}))
 blocks.append(label('lblSubTeamLbl', '="Sub-Team (optional)"', IX, 482, 328, 22, size=13, color=INK, weight='Semibold', visible=S1F))
-blocks.append(label('lblSubTeamHelp', '="A grouping inside the team, such as Training Wing, used only to keep the File Plan tidy. It does not change the web address. Leave blank if unsure."', IX, 504, 328, 56, visible=S1F))
+blocks.append(label('lblSubTeamHelp', '="Optional. A grouping inside the team, such as Training Wing, to keep the File Plan tidy. Does not change the web address."', IX, 504, 328, 56, size=10, visible=S1F))
 blocks.append(tinput('txtSubTeam', IX, 564, 328, 'e.g. Training Wing (optional)', S1F))
 blocks.append(label('lblExtraPrefixLbl', '="Extra prefix (optional)"', IX + 344, 482, 328, 22, size=13, color=INK, weight='Semibold', visible=S1F + ' && ' + NEWMODE))
-blocks.append(label('lblExtraPrefixHelp', '="The rest of the file plan code after the team number. Under Team 04, typing 04_03 makes the name start 04_04_03. Leave blank if unsure."', IX + 344, 504, 328, 56, visible=S1F + ' && ' + NEWMODE))
+blocks.append(label('lblExtraPrefixHelp', '="Optional. The file plan code after the team number. Under Team 04, typing 04_03 starts the name 04_04_03."', IX + 344, 504, 328, 56, size=10, visible=S1F + ' && ' + NEWMODE))
 blocks.append(tinput('txtExtraPrefix', IX + 344, 564, 328, 'e.g. 04_03 (optional)', S1F + ' && ' + NEWMODE))
 blocks.append(label('lblPrefixPreview', '=If(IsBlank(%s), "", "Name and web address will start with:  " & %s & "_")' % (TEAMV, CODE), IX, 616, IW, 24, size=12, color='RGBA(21, 62, 53, 1)', weight='Semibold', visible=S1F + ' && ' + NEWMODE))
 
@@ -148,35 +148,35 @@ blocks.append(label('lblPrefixPreview', '=If(IsBlank(%s), "", "Name and web addr
 S2N = ADMIN + ' && ' + STEP(2) + ' && ' + NEWMODE
 S2E = ADMIN + ' && ' + STEP(2) + ' && varRegisterOnly'
 blocks.append(label('lblNameLbl', '="Library name"', IX, 302, IW, 22, size=13, color=INK, weight='Semibold', visible=S2N))
-blocks.append(label('lblNameHelp', '="The name people will see, for example Standard Operating Procedures. Do not type the team number or prefix, the app adds those for you."', IX, 324, IW, 36, visible=S2N))
+blocks.append(label('lblNameHelp', '="The name people will see, for example Standard Operating Procedures. Do not type the team number or prefix, the app adds those for you."', IX, 324, IW, 38, visible=S2N))
 blocks.append(tinput('txtDisplayName', IX, 362, IW, 'e.g. Standard Operating Procedures', S2N,
                      onchange='=Set(varWebDefault, %s);\nReset(txtWebAddress)' % GEN))
 blocks.append(label('lblWebLbl', '="Web address name"', IX, 418, IW, 22, size=13, color=INK, weight='Semibold', visible=S2N))
-blocks.append(label('lblWebHelp', '="The last part of the library\'s web address, for example 14_Information_Testing. It is filled in for you from the library name. Change it if you want something shorter, such as 14_InfoTest. Letters, numbers, hyphens and underscores only, no spaces."', IX, 440, IW, 54, visible=S2N))
+blocks.append(label('lblWebHelp', '="The last part of the web address, for example 14_Information_Testing. It is filled in from the library name. Edit it if you want something shorter, such as 14_InfoTest. Letters, numbers, hyphens and underscores only."', IX, 440, IW, 56, visible=S2N))
 blocks.append(tinput('txtWebAddress', IX, 498, IW, 'Filled in from the library name', S2N, default='=varWebDefault'))
 blocks.append(rect('recPreviewCard', IX, 556, IW, 92, 'RGBA(243, 237, 250, 1)', border='RGBA(215, 200, 235, 1)', visible=S2N, radius=8))
 blocks.append(label('lblPreviewHead', '="How it will look"', IX + 16, 561, 300, 22, size=12, color=PURPLE, weight='Semibold', visible=S2N))
 blocks.append(label('lblPreviewName', '="Name people see:   " & If(IsBlank(Trim(txtDisplayName.Text)), "(type a name above)", %s)' % DISPF, IX + 16, 583, IW - 32, 24, size=13, color=INK, visible=S2N))
 blocks.append(label('lblPreviewUrl', '="Full web address:   " & varTenantHost & "/teams/1598/" & If(IsBlank(%s), "(filled in from the name)", %s)' % (WEB, URLF), IX + 16, 610, IW - 32, 24, size=13, color=INK, visible=S2N))
 blocks.append(label('lblWebError', '=If(IsBlank(Trim(txtDisplayName.Text)), "", If(%s, If(Lower(Left(%s, Len(%s) + 1)) <> Lower(%s & "_"), "Tip: web addresses normally start with " & %s & "_ so the library sorts into the file plan.", ""), "The web address name must use only letters, numbers, hyphens and underscores, and be between 1 and 100 characters."))' % (WEB_OK, WEB, CODE, CODE, CODE),
-                    IX, 652, IW, 32, size=12, color='=If(%s, RGBA(150, 90, 0, 1), RGBA(176, 40, 30, 1))' % WEB_OK, visible=S2N))
+                    IX, 652, IW, 36, size=11, color='=If(%s, RGBA(150, 90, 0, 1), RGBA(176, 40, 30, 1))' % WEB_OK, visible=S2N))
 
 # ----- step 2 (existing library)
 blocks.append(label('lblExistingLbl', '="Existing library title"', IX, 302, IW, 22, size=13, color=INK, weight='Semibold', visible=S2E))
-blocks.append(label('lblExistingHelp', '="Type the title exactly as it appears in SharePoint (Site contents). It is added to the file plan only. Nothing is created or changed in SharePoint."', IX, 324, IW, 36, visible=S2E))
+blocks.append(label('lblExistingHelp', '="Type the title exactly as it appears in SharePoint (Site contents). It is added to the file plan only. Nothing is created or changed in SharePoint."', IX, 324, IW, 38, visible=S2E))
 blocks.append(tinput('txtExistingLibraryTitle', IX, 362, IW, 'e.g. 07 PolicyANDPersonnel Pers Forms', S2E))
 blocks.append(label('lblExistingNameLbl', '="Name to show in the file plan (optional)"', IX, 430, IW, 22, size=13, color=INK, weight='Semibold', visible=S2E))
-blocks.append(label('lblExistingNameHelp', '="Leave blank to use the library title as it is. Fill this in if you want a tidier name to appear in the File Plan."', IX, 452, IW, 36, visible=S2E))
+blocks.append(label('lblExistingNameHelp', '="Leave blank to use the library title as it is. Fill this in if you want a tidier name to appear in the File Plan."', IX, 452, IW, 38, visible=S2E))
 blocks.append(tinput('txtExistingDisplayName', IX, 490, IW, 'e.g. Personnel Forms (optional)', S2E))
 
 # ----- step 3
 S3 = ADMIN + ' && ' + STEP(3)
 S3N = S3 + ' && ' + NEWMODE
 blocks.append(ctl('tglIsLimited', 'ModernToggle@1.0.1', {'Height': '=32', 'Label': '="Limited library"', 'LabelPosition': '="After"', 'Visible': '=' + S3, 'Width': '=%d' % IW, 'X': '=%d' % IX, 'Y': '=302'}))
-blocks.append(label('lblLimitedHelp', '=If(varRegisterOnly, "Switch on if this existing library is a Limited one. This only records it in the file plan. It does not change the library permissions.", "Switch on for a library that only a small group should see. Permissions are locked down so only SG_Cadets-Admin-Ltd_MEM and SG_IHUB get access. Switching it on also adds (LTD) to the end of the library name and _LTD to the end of its web address for you. Leave off for a normal library.")',
-                    IX, 336, IW, 52, visible=S3))
+blocks.append(label('lblLimitedHelp', '=If(varRegisterOnly, "Switch on if this existing library is a Limited one. This only records it in the file plan. It does not change the library permissions.", "Switch on for a library only a small group should see. Permissions are locked down so only SG_Cadets-Admin-Ltd_MEM and SG_IHUB get access, and (LTD) and _LTD are added to the name and web address for you. Leave off for a normal library.")',
+                    IX, 336, IW, 58, visible=S3))
 blocks.append(label('lblCategoriesLbl', '="Category (CAT) choices (optional)"', IX, 396, IW, 22, size=13, color=INK, weight='Semibold', visible=S3N))
-blocks.append(label('lblCategoriesHelp', '="One choice per line, for example Policy, Guidance, Forms. People pick from these in the CAT column. Leave blank to add choices later."', IX, 418, IW, 36, visible=S3N))
+blocks.append(label('lblCategoriesHelp', '="One choice per line, for example Policy, Guidance, Forms. People pick from these in the CAT column. Leave blank to add choices later."', IX, 418, IW, 38, visible=S3N))
 blocks.append(tinput('txtCategories', IX, 456, IW, 'Optional: one category per line', S3N, h=72, multiline=True))
 review_new = ('"Team:  " & %s & If(IsBlank(%s), "", " / " & %s) & Char(10) & "Name people see:  " & %s & Char(10) & "Web address name:  " & %s & Char(10) & "Limited:  " & %s'
               % (TEAMV, SUBT, SUBT, DISPF, URLF, LIMITED))
@@ -202,8 +202,8 @@ add_onselect = (add_head + RESETS +
     'Set(varCreateStep, 1);\nSet(varRegisterOnly, false);\nSet(varModeChosen, false);\nSet(varWebDefault, "");\n'
     'Notify("Added to the list. Add another, or press Create on the right.", NotificationType.Success)')
 TOO_LONG = '(!varRegisterOnly && Len(%s) > 100)' % URLF
-blocks.append(label('lblLtdLengthWarn', '=If(%s, "With _LTD added, the web address name would be longer than 100 characters. Go back and shorten the library name or the web address name.", "")' % TOO_LONG,
-                    IX, 656, IW, 32, size=12, color='RGBA(176, 40, 30, 1)', visible=S3N))
+blocks.append(label('lblLtdLengthWarn', '=If(%s, "With _LTD added the web address would be over 100 characters. Shorten the name.", "")' % TOO_LONG,
+                    IX, 656, IW, 34, size=11, color='RGBA(176, 40, 30, 1)', visible=S3N))
 blocks.append(button('btnAddToQueue', '="Add to list"', IX + IW - 220, 690, 220, 44, add_onselect, S3,
                      display='=If(%s, DisplayMode.Disabled, DisplayMode.Edit)' % TOO_LONG))
 
@@ -211,7 +211,7 @@ blocks.append(button('btnAddToQueue', '="Add to list"', IX + IW - 220, 690, 220,
 QX, QW = 780, 554
 blocks.append(rect('recQueueCard', QX, CARD_Y, QW, CARD_H, 'RGBA(255, 255, 255, 1)'))
 blocks.append(label('lblQueueHeading', '="Ready to create (" & CountRows(colQueue) & ")"', QX + 24, 172, 400, 28, size=16, color=INK, weight='Semibold'))
-blocks.append(label('lblQueueHelp', '=If(CountRows(colQueue) = 0, "Nothing here yet. Finish the steps on the left and press Add to list.", "Nothing is created until you press the Create button below.")', QX + 24, 202, QW - 48, 36, color=MUTED))
+blocks.append(label('lblQueueHelp', '=If(CountRows(colQueue) = 0, "Nothing here yet. Finish the steps on the left and press Add to list.", "Nothing is created until you press the Create button below.")', QX + 24, 202, QW - 48, 40, color=MUTED))
 
 def qc(name, control, props):
     return ctl(name, control, props, ind=12)
@@ -244,10 +244,10 @@ blocks.append(run)
 blocks.append(rect('recIndexDivider', QX + 24, 566, QW - 48, 1, 'RGBA(225, 226, 235, 1)', border='RGBA(225, 226, 235, 1)', radius=0))
 blocks.append(patch(get_block('lblMaintenanceHeading'), Size='=14', X='=%d' % (QX + 24), Y='=578', Width='=270', Height='=24'))
 blocks.append(patch(get_block('btnRebuildIndex'), Appearance='=ButtonAppearance.Outline', Height='=36', X='=%d' % (QX + QW - 24 - 210), Y='=574', Width='=210'))
-blocks.append(label('lblIndexHelp', '="Group Search reads a saved list of who can access each Limited library. This button rebuilds that list from SharePoint. It takes about two minutes, runs in the background, and you can keep working. Press it after creating a Limited library, or after changing who has access to a library, so Group Search shows the latest."',
-                    QX + 24, 612, QW - 48, 74, size=12, color=GREY))
-blocks.append(patch(get_block('lblIndexStatus'), Size='=12', X='=%d' % (QX + 24), Y='=690', Width='=%d' % (QW - 48), Height='=22'))
-blocks.append(patch(get_block('lblIndexStaleness'), X='=%d' % (QX + 24), Y='=712', Width='=%d' % (QW - 48), Height='=22'))
+blocks.append(label('lblIndexHelp', '="Group Search reads a saved list of who can access each Limited library. This button rebuilds that list from SharePoint (about 2 minutes, in the background, so keep working). Press it after creating a Limited library or changing who has access to one."',
+                    QX + 24, 612, QW - 48, 74, size=10, color=GREY))
+blocks.append(patch(get_block('lblIndexStatus'), Size='=11', X='=%d' % (QX + 24), Y='=690', Width='=%d' % (QW - 48), Height='=22'))
+blocks.append(patch(get_block('lblIndexStaleness'), Size='=11', X='=%d' % (QX + 24), Y='=712', Width='=%d' % (QW - 48), Height='=22'))
 
 # ---------------------------------------------------------------- overlay and nav bar (unchanged)
 for n in ['recOverlayBg', 'recOverlayCard', 'icoOverlaySpinner', 'lblOverlayText', 'lblOverlaySub',
