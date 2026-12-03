@@ -83,6 +83,9 @@ GEN = 'If(IsBlank(Trim(txtDisplayName.Text)), "", %s & "_" & %s)' % (CODE, SLUG)
 WEB = 'Trim(txtWebAddress.Text)'
 DISP = '(%s & "_" & Trim(txtDisplayName.Text))' % CODE
 WEB_OK = '(IsMatch(%s, "[A-Za-z0-9][A-Za-z0-9_\\-]*") && Len(%s) <= 100)' % (WEB, WEB)
+DISPF = 'With({_d: %s}, If(tglIsLimited.Checked && Upper(Right(_d, 5)) <> "(LTD)", _d & " (LTD)", _d))' % DISP
+URLF = 'With({_u: %s}, If(tglIsLimited.Checked && Upper(Right(_u, 4)) <> "_LTD", _u & "_LTD", _u))' % WEB
+DISPF_EX = 'With({_d: Trim(txtExistingDisplayName.Text)}, If(tglIsLimited.Checked && !IsBlank(_d) && Upper(Right(_d, 5)) <> "(LTD)", _d & " (LTD)", _d))'
 SUBT = 'Trim(txtSubTeam.Text)'
 NEWMODE = '!varRegisterOnly'
 STEP = lambda n: 'varCreateStep = %d' % n
@@ -94,8 +97,8 @@ blocks = []
 
 # ---------------------------------------------------------------- screen header
 header = ("Screens:\n  scrAdminCreateLibrary:\n    Properties:\n      Fill: =RGBA(245, 246, 250, 1)\n      OnVisible: |-\n"
-          "        =Set(varCreateStep, 1);\n        Set(varRegisterOnly, false);\n        Set(varModeChosen, false);\n        Set(varWebDefault, \"\");\n"
-          + '\n'.join('        ' + l for l in RESETS.rstrip(';\n').split('\n')) + "\n    Children:\n")
+          "        =If(\n            IsBlank(varCreateStep),\n            Set(varCreateStep, 1);\n            Set(varRegisterOnly, false);\n"
+          "            Set(varModeChosen, false);\n            Set(varWebDefault, \"\")\n        )\n    Children:\n")
 
 # ---------------------------------------------------------------- title + access denied
 blocks.append(label('lblTitle_1', '="Create a library"', 32, 84, 700, 36, size=22, color=INK, weight='Semibold', visible='true'))
@@ -153,8 +156,8 @@ blocks.append(label('lblWebHelp', '="The last part of the library\'s web address
 blocks.append(tinput('txtWebAddress', IX, 498, IW, 'Filled in from the library name', S2N, default='=varWebDefault'))
 blocks.append(rect('recPreviewCard', IX, 556, IW, 92, 'RGBA(243, 237, 250, 1)', border='RGBA(215, 200, 235, 1)', visible=S2N, radius=8))
 blocks.append(label('lblPreviewHead', '="How it will look"', IX + 16, 561, 300, 22, size=12, color=PURPLE, weight='Semibold', visible=S2N))
-blocks.append(label('lblPreviewName', '="Name people see:   " & If(IsBlank(Trim(txtDisplayName.Text)), "(type a name above)", %s)' % DISP, IX + 16, 583, IW - 32, 24, size=13, color=INK, visible=S2N))
-blocks.append(label('lblPreviewUrl', '="Full web address:   " & varTenantHost & "/teams/1598/" & If(IsBlank(%s), "(filled in from the name)", %s)' % (WEB, WEB), IX + 16, 610, IW - 32, 24, size=13, color=INK, visible=S2N))
+blocks.append(label('lblPreviewName', '="Name people see:   " & If(IsBlank(Trim(txtDisplayName.Text)), "(type a name above)", %s)' % DISPF, IX + 16, 583, IW - 32, 24, size=13, color=INK, visible=S2N))
+blocks.append(label('lblPreviewUrl', '="Full web address:   " & varTenantHost & "/teams/1598/" & If(IsBlank(%s), "(filled in from the name)", %s)' % (WEB, URLF), IX + 16, 610, IW - 32, 24, size=13, color=INK, visible=S2N))
 blocks.append(label('lblWebError', '=If(IsBlank(Trim(txtDisplayName.Text)), "", If(%s, If(Lower(Left(%s, Len(%s) + 1)) <> Lower(%s & "_"), "Tip: web addresses normally start with " & %s & "_ so the library sorts into the file plan.", ""), "The web address name must use only letters, numbers, hyphens and underscores, and be between 1 and 100 characters."))' % (WEB_OK, WEB, CODE, CODE, CODE),
                     IX, 652, IW, 32, size=12, color='=If(%s, RGBA(150, 90, 0, 1), RGBA(176, 40, 30, 1))' % WEB_OK, visible=S2N))
 
@@ -170,13 +173,13 @@ blocks.append(tinput('txtExistingDisplayName', IX, 490, IW, 'e.g. Personnel Form
 S3 = ADMIN + ' && ' + STEP(3)
 S3N = S3 + ' && ' + NEWMODE
 blocks.append(ctl('tglIsLimited', 'ModernToggle@1.0.1', {'Height': '=32', 'Label': '="Limited library"', 'LabelPosition': '="After"', 'Visible': '=' + S3, 'Width': '=%d' % IW, 'X': '=%d' % IX, 'Y': '=302'}))
-blocks.append(label('lblLimitedHelp', '=If(varRegisterOnly, "Switch on if this existing library is a Limited one. This only records it in the file plan. It does not change the library permissions.", "Switch on for a library that only a small group should see. Permissions are locked down so only SG_Cadets-Admin-Ltd_MEM and SG_IHUB get access. Leave off for a normal library.")',
+blocks.append(label('lblLimitedHelp', '=If(varRegisterOnly, "Switch on if this existing library is a Limited one. This only records it in the file plan. It does not change the library permissions.", "Switch on for a library that only a small group should see. Permissions are locked down so only SG_Cadets-Admin-Ltd_MEM and SG_IHUB get access. Switching it on also adds (LTD) to the end of the library name and _LTD to the end of its web address for you. Leave off for a normal library.")',
                     IX, 336, IW, 52, visible=S3))
 blocks.append(label('lblCategoriesLbl', '="Category (CAT) choices (optional)"', IX, 396, IW, 22, size=13, color=INK, weight='Semibold', visible=S3N))
 blocks.append(label('lblCategoriesHelp', '="One choice per line, for example Policy, Guidance, Forms. People pick from these in the CAT column. Leave blank to add choices later."', IX, 418, IW, 36, visible=S3N))
 blocks.append(tinput('txtCategories', IX, 456, IW, 'Optional: one category per line', S3N, h=72, multiline=True))
 review_new = ('"Team:  " & %s & If(IsBlank(%s), "", " / " & %s) & Char(10) & "Name people see:  " & %s & Char(10) & "Web address name:  " & %s & Char(10) & "Limited:  " & %s'
-              % (TEAMV, SUBT, SUBT, DISP, WEB, LIMITED))
+              % (TEAMV, SUBT, SUBT, DISPF, URLF, LIMITED))
 review_ex = ('"Adds existing library:  " & Trim(txtExistingLibraryTitle.Text) & Char(10) & "Team:  " & %s & If(IsBlank(%s), "", " / " & %s) & Char(10) & "Limited:  " & %s & Char(10) & "Nothing in SharePoint is changed."'
              % (TEAMV, SUBT, SUBT, LIMITED))
 blocks.append(rect('recReviewCard', IX, 540, IW, 112, 'RGBA(243, 237, 250, 1)', border='RGBA(215, 200, 235, 1)', visible=S3, radius=8))
@@ -192,13 +195,17 @@ blocks.append(button('btnNext', '="Next"', IX + IW - 140, 690, 140, 44, next_on,
                      display='=If(If(varCreateStep = 1, %s, %s), DisplayMode.Edit, DisplayMode.Disabled)' % (step1_ok, step2_ok)))
 add_head = ('=If(\n'
     '    varRegisterOnly,\n'
-    '    Collect(colQueue, {TechnicalName: "", DisplayName: Trim(txtExistingDisplayName.Text), Team: %s, SubTeam: %s, IsLimited: tglIsLimited.Checked, Categories: "", RegisterOnly: true, ExistingLibraryTitle: Trim(txtExistingLibraryTitle.Text)}),\n'
+    '    Collect(colQueue, {TechnicalName: "", DisplayName: %s, Team: %s, SubTeam: %s, IsLimited: tglIsLimited.Checked, Categories: "", RegisterOnly: true, ExistingLibraryTitle: Trim(txtExistingLibraryTitle.Text)}),\n'
     '    Collect(colQueue, {TechnicalName: %s, DisplayName: %s, Team: %s, SubTeam: %s, IsLimited: tglIsLimited.Checked, Categories: Trim(txtCategories.Text), RegisterOnly: false, ExistingLibraryTitle: ""})\n'
-    ');\n') % (TEAMV, SUBT, WEB, DISP, TEAMV, SUBT)
+    ');\n') % (DISPF_EX, TEAMV, SUBT, URLF, DISPF, TEAMV, SUBT)
 add_onselect = (add_head + RESETS +
     'Set(varCreateStep, 1);\nSet(varRegisterOnly, false);\nSet(varModeChosen, false);\nSet(varWebDefault, "");\n'
     'Notify("Added to the list. Add another, or press Create on the right.", NotificationType.Success)')
-blocks.append(button('btnAddToQueue', '="Add to list"', IX + IW - 220, 690, 220, 44, add_onselect, S3))
+TOO_LONG = '(!varRegisterOnly && Len(%s) > 100)' % URLF
+blocks.append(label('lblLtdLengthWarn', '=If(%s, "With _LTD added, the web address name would be longer than 100 characters. Go back and shorten the library name or the web address name.", "")' % TOO_LONG,
+                    IX, 656, IW, 32, size=12, color='RGBA(176, 40, 30, 1)', visible=S3N))
+blocks.append(button('btnAddToQueue', '="Add to list"', IX + IW - 220, 690, 220, 44, add_onselect, S3,
+                     display='=If(%s, DisplayMode.Disabled, DisplayMode.Edit)' % TOO_LONG))
 
 # ---------------------------------------------------------------- queue card
 QX, QW = 780, 554

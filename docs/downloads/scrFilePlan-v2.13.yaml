@@ -1,0 +1,464 @@
+Screens:
+  scrFilePlan:
+    Properties:
+      Fill: =RGBA(245, 246, 250, 1)
+    Children:
+      - lblTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(30, 30, 45, 1)
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Semibold
+            Size: =22
+            Text: ="Library & File Plan"
+            Width: =600
+            X: =16
+            Y: =49
+      - txtSearch:
+          Control: ModernTextInput@1.1.2
+          Properties:
+            Height: =44
+            OnChange: |-
+              =ClearCollect(
+                  colFilePlanFiltered,
+                  AddColumns(
+                      If(
+                          IsBlank(Trim(txtSearch.Text)),
+                          colFilePlan,
+                          Filter(
+                              colFilePlan,
+                              txtSearch.Text in PrettyName ||
+                              txtSearch.Text in Title ||
+                              txtSearch.Text in Team.Value ||
+                              txtSearch.Text in Coalesce(SubTeam.Value, "")
+                          )
+                      ),
+                      TeamName, If(IsBlank(Team.Value) || Team.Value = "", "Uncategorised", Team.Value),
+                      SubTeamName, Coalesce(SubTeam.Value, ""),
+                      EffectiveName, If(IsBlank(PrettyName) || PrettyName = "", Title, PrettyName)
+                  )
+              );
+              ClearCollect(
+                  colTeamGroups,
+                  Sort(
+                      AddColumns(
+                          GroupBy(colFilePlanFiltered, TeamName, GroupedItems),
+                          ItemCount, CountRows(GroupedItems),
+                          TeamSortKey, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName)
+                      ),
+                      TeamSortKey,
+                      SortOrder.Ascending
+                  )
+              );
+              ClearCollect(
+                  colSubTeamGroups,
+                  AddColumns(
+                      GroupBy(
+                          Filter(colFilePlanFiltered, !IsBlank(SubTeamName) && SubTeamName <> ""),
+                          TeamName, SubTeamName, GroupedItems
+                      ),
+                      ItemCount, CountRows(GroupedItems)
+                  )
+              );
+              Clear(colFlatSource);
+              Collect(colFlatSource, AddColumns(colTeamGroups, RowType, "Team", SortKey, TeamSortKey, SubSortKey, "", RankInGroup, 0));
+              Collect(colFlatSource, AddColumns(colSubTeamGroups, RowType, "SubTeam", SortKey, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName), SubSortKey, SubTeamName, RankInGroup, 1));
+              Collect(colFlatSource, AddColumns(colFilePlanFiltered, RowType, "Library", SortKey, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName), SubSortKey, If(IsBlank(SubTeamName) || SubTeamName = "", "zzz_none", SubTeamName), RankInGroup, If(IsBlank(SubTeamName) || SubTeamName = "", 1, 2)));
+              If(
+                  !IsBlank(Trim(txtSearch.Text)),
+                  ClearCollect(colExpandedKeys, ShowColumns(colTeamGroups, TeamName));
+                  ClearCollect(colExpandedSubTeams, AddColumns(colSubTeamGroups, SubTeamKey, TeamName & "|" & SubTeamName)),
+                  Clear(colExpandedKeys);
+                  Clear(colExpandedSubTeams)
+              )
+            Placeholder: ="Search by library name, team or sub-team..."
+            Type: =TextInputType.Search
+            Width: =480
+            X: =16
+            Y: =90
+      - btnClearSearch:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =RGBA(120, 120, 135, 1)
+            Fill: =RGBA(0, 0, 0, 0)
+            Height: =44
+            HoverFill: =RGBA(230, 233, 245, 1)
+            OnSelect: |-
+              =Reset(txtSearch);
+              ClearCollect(colFilePlanFiltered, AddColumns(colFilePlan, TeamName, If(IsBlank(Team.Value) || Team.Value = "", "Uncategorised", Team.Value), SubTeamName, Coalesce(SubTeam.Value, ""), EffectiveName, If(IsBlank(PrettyName) || PrettyName = "", Title, PrettyName)));
+              ClearCollect(colTeamGroups, Sort(AddColumns(GroupBy(colFilePlanFiltered, TeamName, GroupedItems), ItemCount, CountRows(GroupedItems), TeamSortKey, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName)), TeamSortKey, SortOrder.Ascending));
+              ClearCollect(colSubTeamGroups, AddColumns(GroupBy(Filter(colFilePlanFiltered, !IsBlank(SubTeamName) && SubTeamName <> ""), TeamName, SubTeamName, GroupedItems), ItemCount, CountRows(GroupedItems)));
+              Clear(colFlatSource);
+              Collect(colFlatSource, AddColumns(colTeamGroups, RowType, "Team", SortKey, TeamSortKey, SubSortKey, "", RankInGroup, 0));
+              Collect(colFlatSource, AddColumns(colSubTeamGroups, RowType, "SubTeam", SortKey, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName), SubSortKey, SubTeamName, RankInGroup, 1));
+              Collect(colFlatSource, AddColumns(colFilePlanFiltered, RowType, "Library", SortKey, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName), SubSortKey, If(IsBlank(SubTeamName) || SubTeamName = "", "zzz_none", SubTeamName), RankInGroup, If(IsBlank(SubTeamName) || SubTeamName = "", 1, 2)));
+              Clear(colExpandedKeys);
+              Clear(colExpandedSubTeams)
+            PressedFill: =RGBA(230, 233, 245, 1)
+            Text: ="✕"
+            Visible: =!IsBlank(Trim(txtSearch.Text))
+            Width: =36
+            X: =516
+            Y: =72
+      - btnRefreshFilePlan:
+          Control: ModernButton@1.0.0
+          Properties:
+            Height: =44
+            OnSelect: |-
+              =ClearCollect(colFilePlan, 'LibraryFilePlan');
+              ClearCollect(
+                  colFilePlanFiltered,
+                  AddColumns(
+                      If(
+                          IsBlank(Trim(txtSearch.Text)),
+                          colFilePlan,
+                          Filter(
+                              colFilePlan,
+                              txtSearch.Text in PrettyName ||
+                              txtSearch.Text in Title ||
+                              txtSearch.Text in Team.Value ||
+                              txtSearch.Text in Coalesce(SubTeam.Value, "")
+                          )
+                      ),
+                      TeamName, If(IsBlank(Team.Value) || Team.Value = "", "Uncategorised", Team.Value),
+                      SubTeamName, Coalesce(SubTeam.Value, ""),
+                      EffectiveName, If(IsBlank(PrettyName) || PrettyName = "", Title, PrettyName)
+                  )
+              );
+              ClearCollect(
+                  colTeamGroups,
+                  Sort(
+                      AddColumns(
+                          GroupBy(colFilePlanFiltered, TeamName, GroupedItems),
+                          ItemCount, CountRows(GroupedItems),
+                          TeamSortKey, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName)
+                      ),
+                      TeamSortKey,
+                      SortOrder.Ascending
+                  )
+              );
+              ClearCollect(
+                  colSubTeamGroups,
+                  AddColumns(
+                      GroupBy(
+                          Filter(colFilePlanFiltered, !IsBlank(SubTeamName) && SubTeamName <> ""),
+                          TeamName, SubTeamName, GroupedItems
+                      ),
+                      ItemCount, CountRows(GroupedItems)
+                  )
+              );
+              Clear(colFlatSource);
+              Collect(colFlatSource, AddColumns(colTeamGroups, RowType, "Team", SortKey, TeamSortKey, SubSortKey, "", RankInGroup, 0));
+              Collect(colFlatSource, AddColumns(colSubTeamGroups, RowType, "SubTeam", SortKey, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName), SubSortKey, SubTeamName, RankInGroup, 1));
+              Collect(colFlatSource, AddColumns(colFilePlanFiltered, RowType, "Library", SortKey, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName), SubSortKey, If(IsBlank(SubTeamName) || SubTeamName = "", "zzz_none", SubTeamName), RankInGroup, If(IsBlank(SubTeamName) || SubTeamName = "", 1, 2)));
+              Notify("File plan refreshed.", NotificationType.Success)
+            Text: ="Refresh"
+            Visible: =varIsAdmin
+            Width: =140
+            X: =1210
+            Y: =90
+      - lblResultCount:
+          Control: Label@2.5.1
+          Properties:
+            Color: =If(IsBlank(Trim(txtSearch.Text)), RGBA(120, 120, 135, 1), RGBA(124, 77, 255, 1))
+            Font: =Font.'Open Sans'
+            FontWeight: =If(IsBlank(Trim(txtSearch.Text)), FontWeight.Normal, FontWeight.Semibold)
+            Height: =24
+            Size: =12
+            Text: =If(IsBlank(Trim(txtSearch.Text)), "All libraries — ", "Showing ") & CountRows(colFilePlanFiltered) & " librar" & If(CountRows(colFilePlanFiltered) = 1, "y", "ies") & " across " & CountRows(colTeamGroups) & " teams"
+            Width: =520
+            X: =12
+            Y: =137
+      - lblEmptyState:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Color: =RGBA(120, 120, 135, 1)
+            Font: =Font.'Open Sans'
+            Height: =80
+            Size: =14
+            Text: ="No libraries match your search. Try a different term."
+            Visible: =CountRows(colFilePlanFiltered) = 0
+            Width: =1318
+            X: =32
+            Y: =200
+      - galRows:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Height: =606
+            Items: |-
+              =SortByColumns(
+                  Filter(
+                      colFlatSource,
+                      (RowType = "Team") ||
+                      (RowType = "SubTeam" && TeamName in colExpandedKeys.TeamName) ||
+                      (RowType = "Library" && TeamName in colExpandedKeys.TeamName && (IsBlank(SubTeamName) || SubTeamName = "" || (TeamName & "|" & SubTeamName) in colExpandedSubTeams.SubTeamKey))
+                  ),
+                  "SortKey", SortOrder.Ascending,
+                  "SubSortKey", SortOrder.Ascending,
+                  "RankInGroup", SortOrder.Ascending,
+                  "Title", SortOrder.Ascending
+              )
+            LoadingSpinner: =LoadingSpinner.None
+            TemplatePadding: =4
+            TemplateSize: =52
+            Width: =1318
+            X: =32
+            Y: =161
+          Children:
+            - recTeamHeaderBg:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =If(ThisItem.TeamName = "Uncategorised", RGBA(205, 205, 205, 1), RGBA(210, 213, 228, 1))
+                  BorderThickness: =1
+                  DisplayMode: =DisplayMode.View
+                  Fill: =If(ThisItem.TeamName = "Uncategorised", RGBA(224, 224, 224, 1), RGBA(230, 233, 245, 1))
+                  Height: =48
+                  HoverFill: =Self.Fill
+                  PressedFill: =Self.Fill
+                  Text: =""
+                  Visible: =ThisItem.RowType = "Team"
+                  Width: =1284
+            - imgChevron:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =48
+                  Image: =If(ThisItem.TeamName in colExpandedKeys.TeamName, "data:image/svg+xml," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16'><path d='M6 9l6 6 6-6' stroke='#3C3C50' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16'><path d='M9 6l6 6-6 6' stroke='#3C3C50' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
+                  ImagePosition: =ImagePosition.Center
+                  Visible: =ThisItem.RowType = "Team"
+                  Width: =24
+                  X: =16
+            - lblTeamName:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(30, 30, 45, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =48
+                  Size: =15
+                  Text: =ThisItem.TeamName
+                  Visible: =ThisItem.RowType = "Team"
+                  Width: =600
+                  X: =48
+            - lblTeamCount:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Right
+                  Color: =RGBA(120, 120, 135, 1)
+                  Font: =Font.'Open Sans'
+                  Height: =48
+                  Size: =12
+                  Text: =ThisItem.ItemCount & " librar" & If(ThisItem.ItemCount = 1, "y", "ies")
+                  Visible: =ThisItem.RowType = "Team"
+                  Width: =140
+                  X: =1127
+            - btnTeamHeaderTap:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  Height: =48
+                  HoverFill: =RGBA(210, 213, 228, 0.35)
+                  OnSelect: |-
+                    =If(
+                        ThisItem.TeamName in colExpandedKeys.TeamName,
+                        RemoveIf(colExpandedKeys, TeamName = ThisItem.TeamName),
+                        Collect(colExpandedKeys, {TeamName: ThisItem.TeamName})
+                    )
+                  PressedFill: =RGBA(210, 213, 228, 0.35)
+                  Text: =""
+                  Visible: =ThisItem.RowType = "Team"
+                  Width: =1284
+            - recSubTeamHeaderBg:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(225, 227, 236, 1)
+                  BorderThickness: =1
+                  DisplayMode: =DisplayMode.View
+                  Fill: =RGBA(240, 241, 248, 1)
+                  Height: =48
+                  HoverFill: =Self.Fill
+                  PressedFill: =Self.Fill
+                  Text: =""
+                  Visible: =ThisItem.RowType = "SubTeam"
+                  Width: =1284
+            - imgSubTeamChevron:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =48
+                  Image: =If((ThisItem.TeamName & "|" & ThisItem.SubTeamName) in colExpandedSubTeams.SubTeamKey, "data:image/svg+xml," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16'><path d='M6 9l6 6 6-6' stroke='#5A5A69' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16'><path d='M9 6l6 6-6 6' stroke='#5A5A69' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
+                  ImagePosition: =ImagePosition.Center
+                  Visible: =ThisItem.RowType = "SubTeam"
+                  Width: =20
+                  X: =48
+            - lblSubTeamName:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(60, 60, 80, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =48
+                  Text: =Substitute(ThisItem.SubTeamName, "_", " ")
+                  Visible: =ThisItem.RowType = "SubTeam"
+                  Width: =560
+                  X: =80
+            - lblSubTeamCount:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Right
+                  Color: =RGBA(120, 120, 135, 1)
+                  Font: =Font.'Open Sans'
+                  Height: =48
+                  Size: =12
+                  Text: =ThisItem.ItemCount & " librar" & If(ThisItem.ItemCount = 1, "y", "ies")
+                  Visible: =ThisItem.RowType = "SubTeam"
+                  Width: =140
+                  X: =1127
+            - btnSubTeamHeaderTap:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  Height: =48
+                  HoverFill: =RGBA(210, 213, 228, 0.35)
+                  OnSelect: |-
+                    =With(
+                        {_key: ThisItem.TeamName & "|" & ThisItem.SubTeamName},
+                        If(
+                            _key in colExpandedSubTeams.SubTeamKey,
+                            RemoveIf(colExpandedSubTeams, SubTeamKey = _key),
+                            Collect(colExpandedSubTeams, {SubTeamKey: _key})
+                        )
+                    )
+                  PressedFill: =RGBA(210, 213, 228, 0.35)
+                  Text: =""
+                  Visible: =ThisItem.RowType = "SubTeam"
+                  Width: =1284
+            - recRowBg:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 38, 255, 1)
+                  BorderThickness: =1
+                  DisplayMode: =DisplayMode.View
+                  Fill: =If(ThisItem.IsLimited, RGBA(253, 240, 236, 1), If(ThisItem.TeamName = "Uncategorised", RGBA(248, 248, 248, 1), RGBA(255, 255, 255, 1)))
+                  Height: =52
+                  HoverFill: =Self.Fill
+                  PressedFill: =Self.Fill
+                  Text: =""
+                  Visible: =ThisItem.RowType = "Library"
+                  Width: =1310
+            - lblLibName:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(30, 30, 45, 1)
+                  Font: =Font.'Open Sans'
+                  Height: =52
+                  Text: =Substitute(ThisItem.EffectiveName, "_", " ")
+                  Visible: =ThisItem.RowType = "Library"
+                  Width: =850
+                  X: =If(IsBlank(ThisItem.SubTeamName) || ThisItem.SubTeamName = "", 56, 88)
+            - lblSubTeamTag:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(166, 166, 166, 1)
+                  Font: =Font.'Open Sans'
+                  Height: =52
+                  Size: =12
+                  Text: =Substitute(ThisItem.SubTeamName, "_", " ")
+                  Visible: =ThisItem.RowType = "Library" && !IsBlank(ThisItem.SubTeamName) && ThisItem.SubTeamName <> ""
+                  Width: =190
+                  X: =807
+            - imgLtdBadge:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =24
+                  Image: ="data:image/svg+xml," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='20' height='20'><rect x='5' y='11' width='14' height='10' rx='2' fill='none' stroke='#9B2D19' stroke-width='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4' fill='none' stroke='#9B2D19' stroke-width='2' stroke-linecap='round'/></svg>")
+                  ImagePosition: =ImagePosition.Center
+                  Visible: =ThisItem.RowType = "Library" && ThisItem.IsLimited
+                  Width: =24
+                  X: =24
+                  Y: =14
+            - btnCopy:
+                Control: ModernButton@1.0.0
+                Properties:
+                  AccessibleLabel: ="Copy Link"
+                  Appearance: =ButtonAppearance.Outline
+                  Height: =36
+                  Icon: ="Copy"
+                  Layout: =ButtonLayout.IconOnly
+                  OnSelect: =Copy(varTenantHost & ThisItem.LibraryUrl)
+                  Text: ="Copy link"
+                  Tooltip: ="Copy Link"
+                  Visible: =ThisItem.RowType = "Library"
+                  Width: =36
+                  X: =1109
+                  Y: =6
+            - btnOpen:
+                Control: ModernButton@1.0.0
+                Properties:
+                  Align: =Align.Left
+                  Appearance: =ButtonAppearance.Outline
+                  Height: =36
+                  Icon: ="Open"
+                  OnSelect: =Launch(varTenantHost & ThisItem.LibraryUrl)
+                  Text: ="Open"
+                  Tooltip: ="Open in new tab"
+                  Visible: =ThisItem.RowType = "Library"
+                  Width: =100
+                  X: =1157
+                  Y: =6
+      - recNavBarBg:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(30, 30, 45, 1)
+            Height: =48
+            HoverFill: =RGBA(30, 30, 45, 1)
+            PressedFill: =RGBA(30, 30, 45, 1)
+            RadiusBottomLeft: =5
+            RadiusBottomRight: =5
+            RadiusTopLeft: =5
+            RadiusTopRight: =5
+            Text: =""
+            Width: =700
+      - btnNavFilePlan:
+          Control: ModernButton@1.0.0
+          Properties:
+            Height: =36
+            OnSelect: =Navigate(scrFilePlan)
+            Text: ="File Plan"
+            Width: =140
+            X: =16
+            Y: =6
+      - btnNavGroupSearch:
+          Control: ModernButton@1.0.0
+          Properties:
+            Height: =36
+            OnSelect: =Navigate(scrGroupSearch)
+            Text: ="Group Search"
+            Width: =160
+            X: =164
+            Y: =6
+      - btnNavCreateLibrary:
+          Control: ModernButton@1.0.0
+          Properties:
+            Height: =36
+            OnSelect: =Navigate(scrAdminCreateLibrary)
+            Text: ="Create Library"
+            Visible: =varIsAdmin
+            Width: =160
+            X: =332
+            Y: =6
+      - btnNavManageLibraries:
+          Control: ModernButton@1.0.0
+          Properties:
+            Height: =36
+            OnSelect: =Navigate(scrManageLibraries)
+            Text: ="Manage Libraries"
+            Visible: =varIsAdmin
+            Width: =160
+            X: =500
+            Y: =6
