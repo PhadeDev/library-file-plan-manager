@@ -4,7 +4,7 @@ Sources (all existing, nothing re-typed):
   screens  : docs/downloads/*.yaml (three), and the YAML already embedded in docs/screens/scrGroupSearch.html and
              scrEditLibraries.html (read before those old pages are deleted)
   OnStart  : the App.OnStart card in the previous docs/index.html (read from git HEAD)
-  JSON     : docs/downloads/team-view-v2*.json
+  JSON     : docs/downloads/team-view-v3*.json
 Run from the repo root:  python tools/build_guide_v6.py
 """
 import html
@@ -117,8 +117,8 @@ def screen_block(name, ver, y, what, needs):
 screens_html = ''.join(screen_block(*x) for x in SCREENS)
 
 FORMULA = '=IF(ISBLANK([SubTeam]),"zzz Other",[SubTeam])'
-json_main = read('docs/downloads/team-view-v2.json').strip()
-json_safe = read('docs/downloads/team-view-v2-safe.json').strip()
+json_main = read('docs/downloads/team-view-v3.json').strip()
+json_safe = read('docs/downloads/team-view-v3-safe.json').strip()
 onstart = keep('docs/downloads/App.OnStart-v3.18.txt', onstart_from_head)
 
 FLOWS = [
@@ -217,7 +217,7 @@ PAGE = '''<!DOCTYPE html>
 
       <section id="team-view">
         <h2>2. Team page view (test)</h2>
-        <p>A list view on <code>LibraryFilePlan</code> that shows one team as green sub-team bars with a link row per library. Limited libraries are grey with a padlock. A click opens the library in the same tab. Try it on a new test page first.</p>
+        <p>A list view on <code>LibraryFilePlan</code> that shows one team as green sub-team bars with a link row per library. Limited libraries are grey with a padlock. Each library has an <strong>Open</strong> button (same tab) and a <strong>New tab</strong> button, and its name is a link too. Try it on a new test page first.</p>
         <ol>
           <li>Open <code>LibraryFilePlan</code> on <code>https://modgovuk.sharepoint.com/teams/1598</code>, then cog &rarr; <strong>List settings</strong> &rarr; <strong>Create column</strong>. Name <code>SubTeamSort</code>, type <strong>Calculated</strong>, returns <strong>Single line of text</strong>, untick <em>Add to default view</em>, and use this formula:
 %(formula)s          </li>
@@ -314,9 +314,9 @@ async function copyCode(btn) {
 
 out = PAGE % {
     'screens': screens_html,
-    'formula': card('Calculated column formula', FORMULA, iso=evidence('docs/downloads/team-view-v2.json')),
-    'json_main': card('team-view-v2.json (main, with green headers)', json_main, iso=evidence('docs/downloads/team-view-v2.json')),
-    'json_safe': card('team-view-v2-safe.json (rows only)', json_safe, iso=evidence('docs/downloads/team-view-v2-safe.json')),
+    'formula': card('Calculated column formula', FORMULA, iso=evidence('docs/downloads/team-view-v3.json')),
+    'json_main': card('team-view-v3.json (main, with green headers)', json_main, iso=evidence('docs/downloads/team-view-v3.json')),
+    'json_safe': card('team-view-v3-safe.json (rows only)', json_safe, iso=evidence('docs/downloads/team-view-v3-safe.json')),
     'flows': flow_rows,
     'lfp': table(LFP),
     'pi': table(PI),
