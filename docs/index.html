@@ -33,7 +33,7 @@
     <main id="main">
       <div class="topline">
         <span class="pill">v6.0</span>
-        <span class="pill" data-pill-updated="2026-12-04T10:42:10Z" data-git="@app:library-file-plan-manager:docs"></span>
+        <span class="pill" data-pill-updated="2026-12-04T10:46:10Z" data-git="@app:library-file-plan-manager:docs"></span>
         <a class="pill" href="yaml.html" style="text-decoration:none;">📋 Screen YAML Vault →</a>
       </div>
       <h1>Library &amp; File Plan Manager</h1>
@@ -3977,7 +3977,7 @@
 
       <section id="team-view">
         <h2>2. Team page view (test)</h2>
-        <p>A list view on <code>LibraryFilePlan</code> that shows one team as green sub-team bars with a link row per library. Limited libraries are grey with a padlock. Each library has an <strong>Open</strong> button (same tab) and a <strong>New tab</strong> button, and its name is a link too. Try it on a new test page first.</p>
+        <p>A list view on <code>LibraryFilePlan</code> that shows one team as green sub-team bars with a link row per library. Limited libraries are grey with a padlock. The whole library line is one link: a click anywhere on it opens the library in the same tab. Try it on a new test page first.</p>
         <ol>
           <li>Open <code>LibraryFilePlan</code> on <code>https://modgovuk.sharepoint.com/teams/1598</code>, then cog &rarr; <strong>List settings</strong> &rarr; <strong>Create column</strong>. Name <code>SubTeamSort</code>, type <strong>Calculated</strong>, returns <strong>Single line of text</strong>, untick <em>Add to default view</em>, and use this formula:
         <div class="code-card" data-kind="text">
@@ -3989,7 +3989,7 @@
           <li>View menu &rarr; <strong>Edit current view</strong>. Columns: tick only <code>Title</code>, <code>PrettyName</code>, <code>LibraryUrl</code>, <code>IsLimited</code>, <code>Team</code>, <code>SubTeam</code>, <code>SubTeamSort</code>. Sort by <code>Title</code> ascending. Filter: <code>Team</code> equals the Team 04 choice. Group by <code>SubTeamSort</code> ascending. Item limit 200. OK.</li>
           <li>View menu &rarr; <strong>Format current view</strong> &rarr; <strong>Advanced mode</strong>. Select all, paste the main JSON, <strong>Save</strong>. If it shows an error or the green headers look wrong, use the rows-only JSON instead.
         <div class="code-card" data-kind="text">
-          <div class="code-toolbar"><div class="code-meta"><span>team-view-v3.json (main, with green headers)</span><span class="code-stamp" data-updated="2026-12-04T10:42:10Z">Code last changed 04/12/2026 10:42 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>team-view-v4.json (main, with green headers)</span><span class="code-stamp" data-updated="2026-12-04T10:46:10Z">Code last changed 04/12/2026 10:46 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
           <details><summary>Show code</summary><pre>{
   "$schema": "https://developer.microsoft.com/json-schemas/sp/v2/view-formatting.schema.json",
   "hideSelection": true,
@@ -4004,9 +4004,12 @@
     },
     "children": [
       {
-        "elmType": "div",
+        "elmType": "a",
         "attributes": {
-          "class": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), 'ms-bgColor-neutralLight ms-bgColor-neutralQuaternaryAlt--hover', 'ms-bgColor-neutralLighter--hover')"
+          "href": "=if(indexOf([$LibraryUrl], 'http') == 0, [$LibraryUrl], 'https://modgovuk.sharepoint.com' + [$LibraryUrl])",
+          "target": "_self",
+          "title": "Open this library",
+          "class": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '', 'ms-bgColor-neutralLighter--hover')"
         },
         "style": {
           "display": "flex",
@@ -4014,17 +4017,19 @@
           "justify-content": "space-between",
           "flex-grow": "1",
           "box-sizing": "border-box",
-          "padding": "8px 16px",
+          "padding": "12px 16px",
+          "text-decoration": "none",
+          "color": "#323E48",
           "border-bottom": "1px solid #D0C4CC",
-          "border-left": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '6px solid #6B7A8D', '6px solid #532A45')"
+          "border-left": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '6px solid #6B7A8D', '6px solid #532A45')",
+          "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#E4E1E3', '#FFFFFF')"
         },
         "children": [
           {
             "elmType": "span",
             "style": {
               "display": "flex",
-              "align-items": "center",
-              "min-width": "0"
+              "align-items": "center"
             },
             "children": [
               {
@@ -4039,111 +4044,27 @@
                 }
               },
               {
-                "elmType": "a",
+                "elmType": "span",
                 "txtContent": "=if(toString([$PrettyName]) == '', [$Title], [$PrettyName])",
-                "attributes": {
-                  "href": "=if(indexOf([$LibraryUrl], 'http') == 0, [$LibraryUrl], 'https://modgovuk.sharepoint.com' + [$LibraryUrl])",
-                  "target": "_self",
-                  "title": "Open this library"
-                },
                 "style": {
                   "font-size": "15px",
-                  "font-weight": "600",
-                  "color": "#323E48",
-                  "text-decoration": "none"
+                  "font-weight": "600"
                 }
               }
             ]
           },
           {
             "elmType": "span",
+            "txtContent": "Limited access",
             "style": {
-              "display": "flex",
-              "align-items": "center"
-            },
-            "children": [
-              {
-                "elmType": "span",
-                "txtContent": "Limited access",
-                "style": {
-                  "display": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), 'inline-block', 'none')",
-                  "font-size": "12px",
-                  "font-weight": "700",
-                  "padding": "2px 10px",
-                  "margin-right": "4px",
-                  "border": "1px solid #323E48",
-                  "border-radius": "12px",
-                  "color": "#323E48"
-                }
-              },
-              {
-                "elmType": "a",
-                "attributes": {
-                  "href": "=if(indexOf([$LibraryUrl], 'http') == 0, [$LibraryUrl], 'https://modgovuk.sharepoint.com' + [$LibraryUrl])",
-                  "target": "_self",
-                  "title": "Open this library"
-                },
-                "style": {
-                  "display": "inline-flex",
-                  "align-items": "center",
-                  "box-sizing": "border-box",
-                  "padding": "6px 14px",
-                  "margin-left": "8px",
-                  "border-radius": "4px",
-                  "border": "2px solid #532A45",
-                  "font-size": "13px",
-                  "font-weight": "700",
-                  "text-decoration": "none",
-                  "background-color": "#532A45",
-                  "color": "#FFFFFF"
-                },
-                "children": [
-                  {
-                    "elmType": "span",
-                    "txtContent": "Open"
-                  }
-                ]
-              },
-              {
-                "elmType": "a",
-                "attributes": {
-                  "href": "=if(indexOf([$LibraryUrl], 'http') == 0, [$LibraryUrl], 'https://modgovuk.sharepoint.com' + [$LibraryUrl])",
-                  "target": "_blank",
-                  "title": "New tab this library",
-                  "rel": "noopener noreferrer"
-                },
-                "style": {
-                  "display": "inline-flex",
-                  "align-items": "center",
-                  "box-sizing": "border-box",
-                  "padding": "6px 14px",
-                  "margin-left": "8px",
-                  "border-radius": "4px",
-                  "border": "2px solid #532A45",
-                  "font-size": "13px",
-                  "font-weight": "700",
-                  "text-decoration": "none",
-                  "background-color": "#FFFFFF",
-                  "color": "#532A45"
-                },
-                "children": [
-                  {
-                    "elmType": "span",
-                    "attributes": {
-                      "iconName": "OpenInNewWindow"
-                    },
-                    "style": {
-                      "font-size": "14px",
-                      "margin-right": "6px"
-                    }
-                  },
-                  {
-                    "elmType": "span",
-                    "txtContent": "New tab"
-                  }
-                ]
-              }
-            ]
+              "display": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), 'inline-block', 'none')",
+              "font-size": "12px",
+              "font-weight": "700",
+              "padding": "2px 10px",
+              "border": "1px solid #323E48",
+              "border-radius": "12px",
+              "color": "#323E48"
+            }
           }
         ]
       }
@@ -4160,8 +4081,7 @@
         "width": "100%",
         "padding": "12px 16px",
         "background-color": "#153E35",
-        "color": "#FFFFFF",
-        "cursor": "pointer"
+        "color": "#FFFFFF"
       },
       "children": [
         {
@@ -4174,50 +4094,10 @@
         },
         {
           "elmType": "span",
+          "txtContent": "=toString(@group.count) + if(toString(@group.count) == '1', ' library', ' libraries')",
           "style": {
-            "display": "flex",
-            "align-items": "center"
-          },
-          "children": [
-            {
-              "elmType": "span",
-              "txtContent": "=toString(@group.count) + if(@group.count == 1, ' library', ' libraries')",
-              "style": {
-                "font-size": "13px",
-                "margin-right": "18px"
-              }
-            },
-            {
-              "elmType": "span",
-              "style": {
-                "display": "flex",
-                "align-items": "center",
-                "padding": "4px 12px",
-                "border": "2px solid #FFFFFF",
-                "border-radius": "14px",
-                "font-size": "13px",
-                "font-weight": "700"
-              },
-              "children": [
-                {
-                  "elmType": "span",
-                  "txtContent": "Show / hide",
-                  "style": {
-                    "margin-right": "6px"
-                  }
-                },
-                {
-                  "elmType": "span",
-                  "attributes": {
-                    "iconName": "ChevronDown"
-                  },
-                  "style": {
-                    "font-size": "16px"
-                  }
-                }
-              ]
-            }
-          ]
+            "font-size": "13px"
+          }
         }
       ]
     }
@@ -4225,7 +4105,7 @@
 }</pre></details>
         </div>
         <div class="code-card" data-kind="text">
-          <div class="code-toolbar"><div class="code-meta"><span>team-view-v3-safe.json (rows only)</span><span class="code-stamp" data-updated="2026-12-04T10:42:10Z">Code last changed 04/12/2026 10:42 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>team-view-v4-safe.json (rows only)</span><span class="code-stamp" data-updated="2026-12-04T10:46:10Z">Code last changed 04/12/2026 10:46 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
           <details><summary>Show code</summary><pre>{
   "$schema": "https://developer.microsoft.com/json-schemas/sp/v2/view-formatting.schema.json",
   "hideSelection": true,
@@ -4240,9 +4120,12 @@
     },
     "children": [
       {
-        "elmType": "div",
+        "elmType": "a",
         "attributes": {
-          "class": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), 'ms-bgColor-neutralLight ms-bgColor-neutralQuaternaryAlt--hover', 'ms-bgColor-neutralLighter--hover')"
+          "href": "=if(indexOf([$LibraryUrl], 'http') == 0, [$LibraryUrl], 'https://modgovuk.sharepoint.com' + [$LibraryUrl])",
+          "target": "_self",
+          "title": "Open this library",
+          "class": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '', 'ms-bgColor-neutralLighter--hover')"
         },
         "style": {
           "display": "flex",
@@ -4250,17 +4133,19 @@
           "justify-content": "space-between",
           "flex-grow": "1",
           "box-sizing": "border-box",
-          "padding": "8px 16px",
+          "padding": "12px 16px",
+          "text-decoration": "none",
+          "color": "#323E48",
           "border-bottom": "1px solid #D0C4CC",
-          "border-left": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '6px solid #6B7A8D', '6px solid #532A45')"
+          "border-left": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '6px solid #6B7A8D', '6px solid #532A45')",
+          "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#E4E1E3', '#FFFFFF')"
         },
         "children": [
           {
             "elmType": "span",
             "style": {
               "display": "flex",
-              "align-items": "center",
-              "min-width": "0"
+              "align-items": "center"
             },
             "children": [
               {
@@ -4275,111 +4160,27 @@
                 }
               },
               {
-                "elmType": "a",
+                "elmType": "span",
                 "txtContent": "=if(toString([$PrettyName]) == '', [$Title], [$PrettyName])",
-                "attributes": {
-                  "href": "=if(indexOf([$LibraryUrl], 'http') == 0, [$LibraryUrl], 'https://modgovuk.sharepoint.com' + [$LibraryUrl])",
-                  "target": "_self",
-                  "title": "Open this library"
-                },
                 "style": {
                   "font-size": "15px",
-                  "font-weight": "600",
-                  "color": "#323E48",
-                  "text-decoration": "none"
+                  "font-weight": "600"
                 }
               }
             ]
           },
           {
             "elmType": "span",
+            "txtContent": "Limited access",
             "style": {
-              "display": "flex",
-              "align-items": "center"
-            },
-            "children": [
-              {
-                "elmType": "span",
-                "txtContent": "Limited access",
-                "style": {
-                  "display": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), 'inline-block', 'none')",
-                  "font-size": "12px",
-                  "font-weight": "700",
-                  "padding": "2px 10px",
-                  "margin-right": "4px",
-                  "border": "1px solid #323E48",
-                  "border-radius": "12px",
-                  "color": "#323E48"
-                }
-              },
-              {
-                "elmType": "a",
-                "attributes": {
-                  "href": "=if(indexOf([$LibraryUrl], 'http') == 0, [$LibraryUrl], 'https://modgovuk.sharepoint.com' + [$LibraryUrl])",
-                  "target": "_self",
-                  "title": "Open this library"
-                },
-                "style": {
-                  "display": "inline-flex",
-                  "align-items": "center",
-                  "box-sizing": "border-box",
-                  "padding": "6px 14px",
-                  "margin-left": "8px",
-                  "border-radius": "4px",
-                  "border": "2px solid #532A45",
-                  "font-size": "13px",
-                  "font-weight": "700",
-                  "text-decoration": "none",
-                  "background-color": "#532A45",
-                  "color": "#FFFFFF"
-                },
-                "children": [
-                  {
-                    "elmType": "span",
-                    "txtContent": "Open"
-                  }
-                ]
-              },
-              {
-                "elmType": "a",
-                "attributes": {
-                  "href": "=if(indexOf([$LibraryUrl], 'http') == 0, [$LibraryUrl], 'https://modgovuk.sharepoint.com' + [$LibraryUrl])",
-                  "target": "_blank",
-                  "title": "New tab this library",
-                  "rel": "noopener noreferrer"
-                },
-                "style": {
-                  "display": "inline-flex",
-                  "align-items": "center",
-                  "box-sizing": "border-box",
-                  "padding": "6px 14px",
-                  "margin-left": "8px",
-                  "border-radius": "4px",
-                  "border": "2px solid #532A45",
-                  "font-size": "13px",
-                  "font-weight": "700",
-                  "text-decoration": "none",
-                  "background-color": "#FFFFFF",
-                  "color": "#532A45"
-                },
-                "children": [
-                  {
-                    "elmType": "span",
-                    "attributes": {
-                      "iconName": "OpenInNewWindow"
-                    },
-                    "style": {
-                      "font-size": "14px",
-                      "margin-right": "6px"
-                    }
-                  },
-                  {
-                    "elmType": "span",
-                    "txtContent": "New tab"
-                  }
-                ]
-              }
-            ]
+              "display": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), 'inline-block', 'none')",
+              "font-size": "12px",
+              "font-weight": "700",
+              "padding": "2px 10px",
+              "border": "1px solid #323E48",
+              "border-radius": "12px",
+              "color": "#323E48"
+            }
           }
         ]
       }
