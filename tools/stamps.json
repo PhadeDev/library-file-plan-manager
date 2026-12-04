@@ -88,5 +88,85 @@
   "hash": "3d2e24042c9079763dabe28b30bd5231",
   "iso": "2026-08-13T09:23:00Z",
   "local": "13/08/2026 10:23 BST"
+ },
+ "docs/index.html#card-1": {
+  "hash": "fbd2c7cb2b16b758bb19fa9e8d736ec6",
+  "iso": "2026-12-03T13:01:55Z",
+  "local": "03/12/2026 13:01 GMT"
+ },
+ "docs/index.html#card-2": {
+  "hash": "5116914287d5ddf21e2d46555fab2b39",
+  "iso": "2026-12-03T13:01:55Z",
+  "local": "03/12/2026 13:01 GMT"
+ },
+ "docs/index.html#card-3": {
+  "hash": "2c99a11a884cbb2dd51ff254f153dfa5",
+  "iso": "2026-12-03T13:01:55Z",
+  "local": "03/12/2026 13:01 GMT"
+ },
+ "docs/index.html#app-onstart-v3-18-1": {
+  "hash": "1c5966b559405ad4f33f8ef56c2c0f42",
+  "iso": "2026-09-30T15:30:00Z",
+  "local": "30/09/2026 16:30 BST"
+ },
+ "docs/index.html#v2-6-1": {
+  "hash": "e46d383edd0f55d6623ec7e1fbd3805c",
+  "iso": "2026-08-12T07:30:00Z",
+  "local": "12/08/2026 08:30 BST"
+ },
+ "docs/index.html#v4-2-1": {
+  "hash": "f67a453281d51129a6eb8ce4250bacd3",
+  "iso": "2026-08-13T08:26:00Z",
+  "local": "13/08/2026 09:26 BST"
+ },
+ "docs/index.html#v4-3-1": {
+  "hash": "8020d7cf828c30836a49c01bbccd8cdc",
+  "iso": "2026-08-13T09:23:00Z",
+  "local": "13/08/2026 10:23 BST"
+ },
+ "docs/index.html#v4-3-2": {
+  "hash": "5d4ad89daebac1a59d52fdc304fafbfe",
+  "iso": "2026-08-13T09:23:00Z",
+  "local": "13/08/2026 10:23 BST"
+ },
+ "docs/index.html#v4-3-3": {
+  "hash": "bf55d5622753ec238f119aba71a0737c",
+  "iso": "2026-08-13T09:23:00Z",
+  "local": "13/08/2026 10:23 BST"
+ },
+ "docs/index.html#v4-3-4": {
+  "hash": "9bbb394c70646f4865d655b7f27f6e93",
+  "iso": "2026-08-13T09:23:00Z",
+  "local": "13/08/2026 10:23 BST"
+ },
+ "docs/index.html#v4-3-5": {
+  "hash": "c98c46e8c71c65720677ba06077d870d",
+  "iso": "2026-08-13T09:23:00Z",
+  "local": "13/08/2026 10:23 BST"
+ },
+ "docs/index.html#v4-3-6": {
+  "hash": "b192c54ad125fda361ba3fb5ee1d7a02",
+  "iso": "2026-08-13T09:23:00Z",
+  "local": "13/08/2026 10:23 BST"
+ },
+ "docs/index.html#v4-3-7": {
+  "hash": "3d2e24042c9079763dabe28b30bd5231",
+  "iso": "2026-08-13T09:23:00Z",
+  "local": "13/08/2026 10:23 BST"
+ },
+ "docs/index.html#calculated-column-formula-1": {
+  "hash": "fbd2c7cb2b16b758bb19fa9e8d736ec6",
+  "iso": "2026-12-03T13:01:55Z",
+  "local": "03/12/2026 13:01 GMT"
+ },
+ "docs/index.html#team-view-v2-json-main-1": {
+  "hash": "5116914287d5ddf21e2d46555fab2b39",
+  "iso": "2026-12-03T13:01:55Z",
+  "local": "03/12/2026 13:01 GMT"
+ },
+ "docs/index.html#team-view-v2-safe-json-rows-only-1": {
+  "hash": "2c99a11a884cbb2dd51ff254f153dfa5",
+  "iso": "2026-12-03T13:01:55Z",
+  "local": "03/12/2026 13:01 GMT"
  }
 }

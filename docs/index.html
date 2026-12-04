@@ -43,7 +43,7 @@
     <main id="main">
       <div class="topline">
         <span class="pill">v5.16</span>
-        <span class="pill" data-pill-updated="2026-11-10T00:31:16Z" data-git="@app:library-file-plan-manager:docs/index.html"></span>
+        <span class="pill" data-pill-updated="2026-12-03T13:01:55Z" data-git="@app:library-file-plan-manager:docs/index.html"></span>
         <span class="pill">5 screens live</span>
         <span class="pill warn">1 designed, never built</span>
         <a class="pill" href="yaml.html" style="text-decoration:none;">📋 Screen YAML Vault →</a>
@@ -89,7 +89,7 @@
           <li>Column name: <code>SubTeamSort</code> (exactly that, no spaces, so the internal name matches the JSON). Type: <strong>Calculated (calculation based on other columns)</strong>.</li>
           <li>Formula (copy it exactly):
             <div class="code-card">
-              <div class="code-toolbar"><div class="code-meta"><span>Calculated column formula</span></div><button onclick="copyCode(this)">Copy</button></div>
+              <div class="code-toolbar"><div class="code-meta"><span>Calculated column formula</span><span class="code-stamp" data-updated="2026-12-03T13:01:55Z">Code last changed 03/12/2026 13:01 GMT</span></div><button onclick="copyCode(this)">Copy</button></div>
               <pre>=IF(ISBLANK([SubTeam]),"zzz Other",[SubTeam])</pre>
             </div>
           </li>
@@ -119,7 +119,7 @@
         <p><strong>Use the main version first.</strong> It also turns the group headers green and shows a count. Group header formatting is only partly documented by Microsoft, so if the main version shows an error, or the headers look wrong, paste the <em>rows only</em> version instead (the sub-team headers are then SharePoint&rsquo;s plain ones) and tell me what you saw.</p>
         <p>Downloads: <a href="downloads/team-view-v2.json">team-view-v2.json</a> and <a href="downloads/team-view-v2-safe.json">team-view-v2-safe.json</a>.</p>
         <div class="code-card">
-          <div class="code-toolbar"><div class="code-meta"><span>team-view-v2.json (main)</span><span class="code-stamp">Draft 04/12/2026</span></div><button onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>team-view-v2.json (main)</span><span class="code-stamp" data-updated="2026-12-03T13:01:55Z">Code last changed 03/12/2026 13:01 GMT</span></div><button onclick="copyCode(this)">Copy</button></div>
           <pre>{
   "$schema": "https://developer.microsoft.com/json-schemas/sp/v2/view-formatting.schema.json",
   "hideSelection": true,
@@ -243,7 +243,7 @@
         </div>
         <p>Rows only, no group header styling:</p>
         <div class="code-card">
-          <div class="code-toolbar"><div class="code-meta"><span>team-view-v2-safe.json (rows only)</span><span class="code-stamp">Draft 04/12/2026</span></div><button onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>team-view-v2-safe.json (rows only)</span><span class="code-stamp" data-updated="2026-12-03T13:01:55Z">Code last changed 03/12/2026 13:01 GMT</span></div><button onclick="copyCode(this)">Copy</button></div>
           <pre>{
   "$schema": "https://developer.microsoft.com/json-schemas/sp/v2/view-formatting.schema.json",
   "hideSelection": true,
