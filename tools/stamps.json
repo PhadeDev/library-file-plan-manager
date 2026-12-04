@@ -168,5 +168,35 @@
   "hash": "2c99a11a884cbb2dd51ff254f153dfa5",
   "iso": "2026-12-03T13:01:55Z",
   "local": "03/12/2026 13:01 GMT"
+ },
+ "docs/index.html#scrfileplan-v2-13-1": {
+  "hash": "96fe495273201f31412fe8e10a02c993",
+  "iso": "2026-12-03T11:20:18Z",
+  "local": "03/12/2026 11:20 GMT"
+ },
+ "docs/index.html#scradmincreatelibrary-v2-3-1": {
+  "hash": "368183b9146682d6cd28754187f84f81",
+  "iso": "2026-12-03T11:24:14Z",
+  "local": "03/12/2026 11:24 GMT"
+ },
+ "docs/index.html#scrmanagelibraries-v2-12-1": {
+  "hash": "ab4d2ce6c6ed8199e648e1014b805ac1",
+  "iso": "2026-11-10T00:31:16Z",
+  "local": "10/11/2026 00:31 GMT"
+ },
+ "docs/index.html#scrgroupsearch-v3-16-1": {
+  "hash": "5bd2a46af940a279e6deba4d5b7ac9fb",
+  "iso": "2026-12-01T11:23:05Z",
+  "local": "01/12/2026 11:23 GMT"
+ },
+ "docs/index.html#screditlibraries-v2-4-1": {
+  "hash": "de11c22053fb9fa64b5bd4de322646fc",
+  "iso": "2026-12-01T11:23:05Z",
+  "local": "01/12/2026 11:23 GMT"
+ },
+ "docs/index.html#team-view-v2-json-main-with-green-header-1": {
+  "hash": "5116914287d5ddf21e2d46555fab2b39",
+  "iso": "2026-12-03T13:01:55Z",
+  "local": "03/12/2026 13:01 GMT"
  }
 }

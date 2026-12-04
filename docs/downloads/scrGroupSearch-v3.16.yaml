@@ -1,0 +1,729 @@
+Screens:
+  scrGroupSearch:
+    Properties:
+      Fill: =RGBA(245, 246, 250, 1)
+    Children:
+      - lblTitle_2:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(30, 30, 45, 1)
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Semibold
+            Size: =22
+            Text: ="Group & Permission Search"
+            Width: =700
+            X: =32
+            Y: =48
+      - lblSubtitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(120, 120, 135, 1)
+            Font: =Font.'Open Sans'
+            Size: =12
+            Text: ="Search by SharePoint group (SG_...) or nested AD group (DG_...) name to see every Limited library it has access to."
+            Width: =900
+            X: =32
+            Y: =76
+      - txtSearch_1:
+          Control: ModernTextInput@1.1.2
+          Properties:
+            Height: =44
+            OnChange: |-
+              =ClearCollect(
+                  colPermissionFiltered,
+                  If(
+                      IsBlank(Trim(txtSearch_1.Text)),
+                      colPermissionIndex,
+                      Filter(
+                          colPermissionIndex,
+                          txtSearch_1.Text in GroupName ||
+                          txtSearch_1.Text in LibraryTitle ||
+                          txtSearch_1.Text in Coalesce(NestedUnderGroup, "")
+                      )
+                  )
+              );
+              ClearCollect(
+                  colLibraryGroups,
+                  Sort(
+                      AddColumns(
+                          GroupBy(colPermissionFiltered, LibraryUrl, LibraryTitle, GroupedItems),
+                          ItemCount, CountRows(GroupedItems),
+                          FlagSaysLimited, With({_lu: LibraryUrl}, Coalesce(LookUp(colFilePlan, LibraryUrl = _lu, IsLimited), false) || "_LTD" in Upper(LibraryUrl) || "(LTD)" in Upper(LibraryTitle)),
+                          LibraryId, With({_lu: LibraryUrl}, LookUp(colPermissionFiltered, LibraryUrl = _lu, LibraryId)),
+                          SiteUrl, With({_lu: LibraryUrl}, Coalesce(LookUp(colPermissionFiltered, LibraryUrl = _lu, SiteUrl), "https://modgovuk.sharepoint.com/teams/1598")),
+                          TeamName, With({_lu: LibraryUrl}, With({_t: LookUp(colFilePlan, LibraryUrl = _lu, Team.Value)}, If(IsBlank(_t) || _t = "", "Uncategorised", _t))),
+                          SubTeamName, With({_lu: LibraryUrl}, Coalesce(LookUp(colFilePlan, LibraryUrl = _lu, SubTeam.Value), ""))
+                      ),
+                      LibraryTitle,
+                      SortOrder.Ascending
+                  )
+              );
+              ClearCollect(
+                  colGSTeamGroups,
+                  Sort(
+                      AddColumns(
+                          GroupBy(colLibraryGroups, TeamName, GroupedItems),
+                          ItemCount, CountRows(GroupedItems),
+                          TeamSortKey, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName)
+                      ),
+                      TeamSortKey,
+                      SortOrder.Ascending
+                  )
+              );
+              ClearCollect(
+                  colGSSubTeamGroups,
+                  AddColumns(
+                      GroupBy(
+                          Filter(colLibraryGroups, !IsBlank(SubTeamName) && SubTeamName <> ""),
+                          TeamName, SubTeamName, GroupedItems
+                      ),
+                      ItemCount, CountRows(GroupedItems)
+                  )
+              );
+              Clear(colPermFlatSource);
+              Collect(colPermFlatSource, AddColumns(colGSTeamGroups, RowType, "Team", GSTeamSort, TeamSortKey, SubSortKey, "", TeamRank, 0, LibSortKey, "", RankInGroup, 0, GroupSortKey, "", SubTeamName, ""));
+              Collect(colPermFlatSource, AddColumns(colGSSubTeamGroups, RowType, "SubTeam", GSTeamSort, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName), SubSortKey, SubTeamName, TeamRank, 1, LibSortKey, "", RankInGroup, 0, GroupSortKey, ""));
+              Collect(colPermFlatSource, AddColumns(colLibraryGroups, RowType, "Library", GSTeamSort, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName), SubSortKey, If(IsBlank(SubTeamName) || SubTeamName = "", "", SubTeamName), TeamRank, If(IsBlank(SubTeamName) || SubTeamName = "", 1, 2), LibSortKey, LibraryUrl, RankInGroup, 0, GroupSortKey, "", DirectGroupCount, With({_lu: LibraryUrl}, CountRows(Filter(colPermissionFiltered, LibraryUrl = _lu && (IsBlank(NestedUnderGroup) || NestedUnderGroup = ""))))));
+              Collect(colPermFlatSource, AddColumns(Filter(colPermissionFiltered, IsBlank(NestedUnderGroup) || NestedUnderGroup = ""), RowType, "Group", GSTeamSort, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName))), SubSortKey, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, If(IsBlank(SubTeamName) || SubTeamName = "", "", SubTeamName))), TeamRank, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, If(IsBlank(SubTeamName) || SubTeamName = "", 1, 2))), TeamName, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, TeamName)), SubTeamName, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, SubTeamName)), LibSortKey, LibraryUrl, RankInGroup, 1, GroupSortKey, GroupName, MemberCount, With({_gn: GroupName, _lu: LibraryUrl}, CountRows(Filter(colPermissionFiltered, NestedUnderGroup = _gn && LibraryUrl = _lu)))));
+              Collect(colPermFlatSource, AddColumns(Filter(colPermissionFiltered, !IsBlank(NestedUnderGroup) && NestedUnderGroup <> ""), RowType, "Member", GSTeamSort, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName))), SubSortKey, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, If(IsBlank(SubTeamName) || SubTeamName = "", "", SubTeamName))), TeamRank, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, If(IsBlank(SubTeamName) || SubTeamName = "", 1, 2))), TeamName, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, TeamName)), SubTeamName, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, SubTeamName)), LibSortKey, LibraryUrl, RankInGroup, 2, GroupSortKey, NestedUnderGroup));
+              If(
+                  !IsBlank(Trim(txtSearch_1.Text)),
+                  ClearCollect(colExpandedLibs, ShowColumns(colLibraryGroups, LibraryUrl));
+                  ClearCollect(colGSExpandedTeams, ShowColumns(colGSTeamGroups, TeamName));
+                  ClearCollect(colGSExpandedSubTeams, AddColumns(colGSSubTeamGroups, SubTeamKey, TeamName & "|" & SubTeamName)),
+                  Clear(colExpandedLibs);
+                  Clear(colGSExpandedTeams);
+                  Clear(colGSExpandedSubTeams)
+              );
+              Clear(colExpandedGroups)
+            Placeholder: ="Search by group name (SG_/DG_) or library name..."
+            Type: =TextInputType.Search
+            Width: =480
+            X: =32
+            Y: =116
+      - btnClearSearch_1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =RGBA(120, 120, 135, 1)
+            Fill: =RGBA(0, 0, 0, 0)
+            Height: =44
+            HoverFill: =RGBA(230, 233, 245, 1)
+            OnSelect: |-
+              =Reset(txtSearch_1);
+              ClearCollect(colPermissionFiltered, colPermissionIndex);
+              ClearCollect(
+                  colLibraryGroups,
+                  Sort(
+                      AddColumns(
+                          GroupBy(colPermissionFiltered, LibraryUrl, LibraryTitle, GroupedItems),
+                          ItemCount, CountRows(GroupedItems),
+                          FlagSaysLimited, With({_lu: LibraryUrl}, Coalesce(LookUp(colFilePlan, LibraryUrl = _lu, IsLimited), false) || "_LTD" in Upper(LibraryUrl) || "(LTD)" in Upper(LibraryTitle)),
+                          LibraryId, With({_lu: LibraryUrl}, LookUp(colPermissionFiltered, LibraryUrl = _lu, LibraryId)),
+                          SiteUrl, With({_lu: LibraryUrl}, Coalesce(LookUp(colPermissionFiltered, LibraryUrl = _lu, SiteUrl), "https://modgovuk.sharepoint.com/teams/1598")),
+                          TeamName, With({_lu: LibraryUrl}, With({_t: LookUp(colFilePlan, LibraryUrl = _lu, Team.Value)}, If(IsBlank(_t) || _t = "", "Uncategorised", _t))),
+                          SubTeamName, With({_lu: LibraryUrl}, Coalesce(LookUp(colFilePlan, LibraryUrl = _lu, SubTeam.Value), ""))
+                      ),
+                      LibraryTitle,
+                      SortOrder.Ascending
+                  )
+              );
+              ClearCollect(
+                  colGSTeamGroups,
+                  Sort(
+                      AddColumns(
+                          GroupBy(colLibraryGroups, TeamName, GroupedItems),
+                          ItemCount, CountRows(GroupedItems),
+                          TeamSortKey, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName)
+                      ),
+                      TeamSortKey,
+                      SortOrder.Ascending
+                  )
+              );
+              ClearCollect(
+                  colGSSubTeamGroups,
+                  AddColumns(
+                      GroupBy(
+                          Filter(colLibraryGroups, !IsBlank(SubTeamName) && SubTeamName <> ""),
+                          TeamName, SubTeamName, GroupedItems
+                      ),
+                      ItemCount, CountRows(GroupedItems)
+                  )
+              );
+              Clear(colPermFlatSource);
+              Collect(colPermFlatSource, AddColumns(colGSTeamGroups, RowType, "Team", GSTeamSort, TeamSortKey, SubSortKey, "", TeamRank, 0, LibSortKey, "", RankInGroup, 0, GroupSortKey, "", SubTeamName, ""));
+              Collect(colPermFlatSource, AddColumns(colGSSubTeamGroups, RowType, "SubTeam", GSTeamSort, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName), SubSortKey, SubTeamName, TeamRank, 1, LibSortKey, "", RankInGroup, 0, GroupSortKey, ""));
+              Collect(colPermFlatSource, AddColumns(colLibraryGroups, RowType, "Library", GSTeamSort, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName), SubSortKey, If(IsBlank(SubTeamName) || SubTeamName = "", "", SubTeamName), TeamRank, If(IsBlank(SubTeamName) || SubTeamName = "", 1, 2), LibSortKey, LibraryUrl, RankInGroup, 0, GroupSortKey, "", DirectGroupCount, With({_lu: LibraryUrl}, CountRows(Filter(colPermissionFiltered, LibraryUrl = _lu && (IsBlank(NestedUnderGroup) || NestedUnderGroup = ""))))));
+              Collect(colPermFlatSource, AddColumns(Filter(colPermissionFiltered, IsBlank(NestedUnderGroup) || NestedUnderGroup = ""), RowType, "Group", GSTeamSort, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName))), SubSortKey, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, If(IsBlank(SubTeamName) || SubTeamName = "", "", SubTeamName))), TeamRank, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, If(IsBlank(SubTeamName) || SubTeamName = "", 1, 2))), TeamName, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, TeamName)), SubTeamName, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, SubTeamName)), LibSortKey, LibraryUrl, RankInGroup, 1, GroupSortKey, GroupName, MemberCount, With({_gn: GroupName, _lu: LibraryUrl}, CountRows(Filter(colPermissionFiltered, NestedUnderGroup = _gn && LibraryUrl = _lu)))));
+              Collect(colPermFlatSource, AddColumns(Filter(colPermissionFiltered, !IsBlank(NestedUnderGroup) && NestedUnderGroup <> ""), RowType, "Member", GSTeamSort, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName))), SubSortKey, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, If(IsBlank(SubTeamName) || SubTeamName = "", "", SubTeamName))), TeamRank, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, If(IsBlank(SubTeamName) || SubTeamName = "", 1, 2))), TeamName, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, TeamName)), SubTeamName, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, SubTeamName)), LibSortKey, LibraryUrl, RankInGroup, 2, GroupSortKey, NestedUnderGroup));
+              Clear(colExpandedLibs);
+              Clear(colExpandedGroups);
+              Clear(colGSExpandedTeams);
+              Clear(colGSExpandedSubTeams)
+            PressedFill: =RGBA(230, 233, 245, 1)
+            Text: ="✕"
+            Visible: =!IsBlank(Trim(txtSearch_1.Text))
+            Width: =36
+            X: =516
+            Y: =116
+      - btnRefreshPermissionIndex:
+          Control: ModernButton@1.0.0
+          Properties:
+            DisplayMode: =If(varIndexRefreshing, DisplayMode.Disabled, DisplayMode.Edit)
+            Height: =44
+            OnSelect: |-
+              =Set(varIndexRunError, false);
+              Set(varIndexRefreshing, true);
+              IfError(
+                  RebuildPermissionIndex.Run({SiteUrl: "https://modgovuk.sharepoint.com/teams/1598"}),
+                  Set(varIndexRunError, true)
+              );
+              ClearCollect(colPermissionIndex, Filter(PermissionIndex, PermissionLevel <> "Limited Access" && PrincipalType <> "User"));
+              ClearCollect(colPermissionFiltered, colPermissionIndex);
+              ClearCollect(
+                  colLibraryGroups,
+                  Sort(
+                      AddColumns(
+                          GroupBy(colPermissionFiltered, LibraryUrl, LibraryTitle, GroupedItems),
+                          ItemCount, CountRows(GroupedItems),
+                          FlagSaysLimited, With({_lu: LibraryUrl}, Coalesce(LookUp(colFilePlan, LibraryUrl = _lu, IsLimited), false) || "_LTD" in Upper(LibraryUrl) || "(LTD)" in Upper(LibraryTitle)),
+                          LibraryId, With({_lu: LibraryUrl}, LookUp(colPermissionFiltered, LibraryUrl = _lu, LibraryId)),
+                          SiteUrl, With({_lu: LibraryUrl}, Coalesce(LookUp(colPermissionFiltered, LibraryUrl = _lu, SiteUrl), "https://modgovuk.sharepoint.com/teams/1598")),
+                          TeamName, With({_lu: LibraryUrl}, With({_t: LookUp(colFilePlan, LibraryUrl = _lu, Team.Value)}, If(IsBlank(_t) || _t = "", "Uncategorised", _t))),
+                          SubTeamName, With({_lu: LibraryUrl}, Coalesce(LookUp(colFilePlan, LibraryUrl = _lu, SubTeam.Value), ""))
+                      ),
+                      LibraryTitle,
+                      SortOrder.Ascending
+                  )
+              );
+              ClearCollect(
+                  colGSTeamGroups,
+                  Sort(
+                      AddColumns(
+                          GroupBy(colLibraryGroups, TeamName, GroupedItems),
+                          ItemCount, CountRows(GroupedItems),
+                          TeamSortKey, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName)
+                      ),
+                      TeamSortKey,
+                      SortOrder.Ascending
+                  )
+              );
+              ClearCollect(
+                  colGSSubTeamGroups,
+                  AddColumns(
+                      GroupBy(
+                          Filter(colLibraryGroups, !IsBlank(SubTeamName) && SubTeamName <> ""),
+                          TeamName, SubTeamName, GroupedItems
+                      ),
+                      ItemCount, CountRows(GroupedItems)
+                  )
+              );
+              Clear(colPermFlatSource);
+              Collect(colPermFlatSource, AddColumns(colGSTeamGroups, RowType, "Team", GSTeamSort, TeamSortKey, SubSortKey, "", TeamRank, 0, LibSortKey, "", RankInGroup, 0, GroupSortKey, "", SubTeamName, ""));
+              Collect(colPermFlatSource, AddColumns(colGSSubTeamGroups, RowType, "SubTeam", GSTeamSort, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName), SubSortKey, SubTeamName, TeamRank, 1, LibSortKey, "", RankInGroup, 0, GroupSortKey, ""));
+              Collect(colPermFlatSource, AddColumns(colLibraryGroups, RowType, "Library", GSTeamSort, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName), SubSortKey, If(IsBlank(SubTeamName) || SubTeamName = "", "", SubTeamName), TeamRank, If(IsBlank(SubTeamName) || SubTeamName = "", 1, 2), LibSortKey, LibraryUrl, RankInGroup, 0, GroupSortKey, "", DirectGroupCount, With({_lu: LibraryUrl}, CountRows(Filter(colPermissionFiltered, LibraryUrl = _lu && (IsBlank(NestedUnderGroup) || NestedUnderGroup = ""))))));
+              Collect(colPermFlatSource, AddColumns(Filter(colPermissionFiltered, IsBlank(NestedUnderGroup) || NestedUnderGroup = ""), RowType, "Group", GSTeamSort, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName))), SubSortKey, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, If(IsBlank(SubTeamName) || SubTeamName = "", "", SubTeamName))), TeamRank, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, If(IsBlank(SubTeamName) || SubTeamName = "", 1, 2))), TeamName, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, TeamName)), SubTeamName, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, SubTeamName)), LibSortKey, LibraryUrl, RankInGroup, 1, GroupSortKey, GroupName, MemberCount, With({_gn: GroupName, _lu: LibraryUrl}, CountRows(Filter(colPermissionFiltered, NestedUnderGroup = _gn && LibraryUrl = _lu)))));
+              Collect(colPermFlatSource, AddColumns(Filter(colPermissionFiltered, !IsBlank(NestedUnderGroup) && NestedUnderGroup <> ""), RowType, "Member", GSTeamSort, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName))), SubSortKey, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, If(IsBlank(SubTeamName) || SubTeamName = "", "", SubTeamName))), TeamRank, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, If(IsBlank(SubTeamName) || SubTeamName = "", 1, 2))), TeamName, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, TeamName)), SubTeamName, With({_lu: LibraryUrl}, LookUp(colLibraryGroups, LibraryUrl = _lu, SubTeamName)), LibSortKey, LibraryUrl, RankInGroup, 2, GroupSortKey, NestedUnderGroup));
+              Set(varIndexRefreshing, false);
+              If(
+                  varIndexRunError,
+                  Notify("Didn't get confirmation back in time. The rebuild itself keeps running on the server regardless, so wait a minute, then press Refresh Index again to pick up the result.", NotificationType.Warning),
+                  Notify("Permission index refreshed.", NotificationType.Success)
+              )
+            Text: =If(varIndexRefreshing, "Refreshing...", "Refresh Index")
+            Width: =140
+            X: =1178
+            Y: =116
+      - lblResultCount_1:
+          Control: Label@2.5.1
+          Properties:
+            Color: =If(IsBlank(Trim(txtSearch_1.Text)), RGBA(120, 120, 135, 1), RGBA(124, 77, 255, 1))
+            Font: =Font.'Open Sans'
+            FontWeight: =If(IsBlank(Trim(txtSearch_1.Text)), FontWeight.Normal, FontWeight.Semibold)
+            Height: =24
+            Size: =12
+            Text: =If(IsBlank(Trim(txtSearch_1.Text)), "All " & CountRows(colPermissionFiltered) & " permission entries across " & CountRows(colLibraryGroups) & " libraries", "Showing " & CountRows(colPermissionFiltered) & " matching entr" & If(CountRows(colPermissionFiltered) = 1, "y", "ies") & " across " & CountRows(colLibraryGroups) & " libraries")
+            Width: =700
+            X: =32
+            Y: =164
+      - lblLtdLegend:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(120, 120, 135, 1)
+            Font: =Font.'Open Sans'
+            Size: =11
+            Text: ="Every library here has genuinely unique permissions. Red padlock = this is a real Limited library (flagged as such, or named with _LTD/(LTD)). Amber = permissions have been customised but nothing marks this as Limited — worth checking why."
+            Width: =1000
+            X: =32
+            Y: =190
+      - lblEmptyState_1:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Color: =RGBA(120, 120, 135, 1)
+            Font: =Font.'Open Sans'
+            Height: =80
+            Size: =14
+            Text: ="No groups or libraries match your search. Try a different term."
+            Visible: =CountRows(colPermissionFiltered) = 0
+            Width: =1318
+            X: =32
+            Y: =260
+      - galResults:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Height: =525
+            Items: |-
+              =SortByColumns(
+                  Filter(
+                      colPermFlatSource,
+                      (RowType = "Team") ||
+                      (RowType = "SubTeam" && TeamName in colGSExpandedTeams.TeamName) ||
+                      (RowType = "Library" && TeamName in colGSExpandedTeams.TeamName && (IsBlank(SubTeamName) || SubTeamName = "" || (TeamName & "|" & SubTeamName) in colGSExpandedSubTeams.SubTeamKey)) ||
+                      (RowType = "Group" && TeamName in colGSExpandedTeams.TeamName && (IsBlank(SubTeamName) || SubTeamName = "" || (TeamName & "|" & SubTeamName) in colGSExpandedSubTeams.SubTeamKey) && LibraryUrl in colExpandedLibs.LibraryUrl) ||
+                      (RowType = "Member" && TeamName in colGSExpandedTeams.TeamName && (IsBlank(SubTeamName) || SubTeamName = "" || (TeamName & "|" & SubTeamName) in colGSExpandedSubTeams.SubTeamKey) && LibraryUrl in colExpandedLibs.LibraryUrl && (LibraryUrl & "|" & GroupSortKey) in colExpandedGroups.GroupKey)
+                  ),
+                  "GSTeamSort", SortOrder.Ascending,
+                  "SubSortKey", SortOrder.Ascending,
+                  "TeamRank", SortOrder.Ascending,
+                  "LibSortKey", SortOrder.Ascending,
+                  "RankInGroup", SortOrder.Ascending,
+                  "GroupSortKey", SortOrder.Ascending,
+                  "GroupName", SortOrder.Ascending
+              )
+            LoadingSpinner: =LoadingSpinner.None
+            TemplatePadding: =4
+            TemplateSize: =64
+            Width: =1318
+            X: =32
+            Y: =241
+          Children:
+            - recGSTeamHeaderBg:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =If(ThisItem.TeamName = "Uncategorised", RGBA(205, 205, 205, 1), RGBA(210, 213, 228, 1))
+                  BorderThickness: =1
+                  DisplayMode: =DisplayMode.View
+                  Fill: =If(ThisItem.TeamName = "Uncategorised", RGBA(224, 224, 224, 1), RGBA(230, 233, 245, 1))
+                  Height: =48
+                  HoverFill: =Self.Fill
+                  PressedFill: =Self.Fill
+                  Text: =""
+                  Visible: =ThisItem.RowType = "Team"
+                  Width: =1310
+            - imgGSTeamChevron:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =48
+                  Image: =If(ThisItem.TeamName in colGSExpandedTeams.TeamName, "data:image/svg+xml," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16'><path d='M6 9l6 6 6-6' stroke='#3C3C50' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16'><path d='M9 6l6 6-6 6' stroke='#3C3C50' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
+                  ImagePosition: =ImagePosition.Center
+                  Visible: =ThisItem.RowType = "Team"
+                  Width: =24
+                  X: =16
+            - lblGSTeamName:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(30, 30, 45, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =48
+                  Size: =15
+                  Text: =ThisItem.TeamName
+                  Visible: =ThisItem.RowType = "Team"
+                  Width: =600
+                  X: =48
+            - lblGSTeamCount:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Right
+                  Color: =RGBA(120, 120, 135, 1)
+                  Font: =Font.'Open Sans'
+                  Height: =48
+                  Size: =12
+                  Text: =ThisItem.ItemCount & " librar" & If(ThisItem.ItemCount = 1, "y", "ies")
+                  Visible: =ThisItem.RowType = "Team"
+                  Width: =140
+                  X: =1127
+            - btnGSTeamHeaderTap:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  Height: =48
+                  HoverFill: =RGBA(210, 213, 228, 0.35)
+                  OnSelect: |-
+                    =If(
+                        ThisItem.TeamName in colGSExpandedTeams.TeamName,
+                        RemoveIf(colGSExpandedTeams, TeamName = ThisItem.TeamName),
+                        Collect(colGSExpandedTeams, {TeamName: ThisItem.TeamName})
+                    )
+                  PressedFill: =RGBA(210, 213, 228, 0.35)
+                  Text: =""
+                  Visible: =ThisItem.RowType = "Team"
+                  Width: =1284
+            - recGSSubTeamHeaderBg:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(225, 227, 236, 1)
+                  BorderThickness: =1
+                  DisplayMode: =DisplayMode.View
+                  Fill: =RGBA(240, 241, 248, 1)
+                  Height: =48
+                  HoverFill: =Self.Fill
+                  PressedFill: =Self.Fill
+                  Text: =""
+                  Visible: =ThisItem.RowType = "SubTeam"
+                  Width: =1310
+            - imgGSSubTeamChevron:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =48
+                  Image: =If((ThisItem.TeamName & "|" & ThisItem.SubTeamName) in colGSExpandedSubTeams.SubTeamKey, "data:image/svg+xml," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16'><path d='M6 9l6 6 6-6' stroke='#5A5A69' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16'><path d='M9 6l6 6-6 6' stroke='#5A5A69' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
+                  ImagePosition: =ImagePosition.Center
+                  Visible: =ThisItem.RowType = "SubTeam"
+                  Width: =20
+                  X: =48
+            - lblGSSubTeamName:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(60, 60, 80, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =48
+                  Size: =13
+                  Text: =Substitute(ThisItem.SubTeamName, "_", " ")
+                  Visible: =ThisItem.RowType = "SubTeam"
+                  Width: =560
+                  X: =80
+            - lblGSSubTeamCount:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Right
+                  Color: =RGBA(120, 120, 135, 1)
+                  Font: =Font.'Open Sans'
+                  Height: =48
+                  Size: =12
+                  Text: =ThisItem.ItemCount & " librar" & If(ThisItem.ItemCount = 1, "y", "ies")
+                  Visible: =ThisItem.RowType = "SubTeam"
+                  Width: =140
+                  X: =1127
+            - btnGSSubTeamHeaderTap:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  Height: =48
+                  HoverFill: =RGBA(210, 213, 228, 0.35)
+                  OnSelect: |-
+                    =With(
+                        {_key: ThisItem.TeamName & "|" & ThisItem.SubTeamName},
+                        If(
+                            _key in colGSExpandedSubTeams.SubTeamKey,
+                            RemoveIf(colGSExpandedSubTeams, SubTeamKey = _key),
+                            Collect(colGSExpandedSubTeams, {SubTeamKey: _key})
+                        )
+                    )
+                  PressedFill: =RGBA(210, 213, 228, 0.35)
+                  Text: =""
+                  Visible: =ThisItem.RowType = "SubTeam"
+                  Width: =1284
+            - recLibraryHeaderBg:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(210, 213, 228, 1)
+                  BorderThickness: =1
+                  DisplayMode: =DisplayMode.View
+                  Fill: =If(ThisItem.FlagSaysLimited, RGBA(253, 240, 236, 1), RGBA(243, 237, 250, 1))
+                  Height: =64
+                  HoverFill: =Self.Fill
+                  PressedFill: =Self.Fill
+                  Text: =""
+                  Visible: =ThisItem.RowType = "Library"
+                  Width: =1310
+            - imgLtdStatusBadge:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =24
+                  Image: =If(ThisItem.FlagSaysLimited, "data:image/svg+xml," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='20' height='20'><rect x='5' y='11' width='14' height='10' rx='2' fill='none' stroke='#9B2D19' stroke-width='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4' fill='none' stroke='#9B2D19' stroke-width='2' stroke-linecap='round'/></svg>"), "data:image/svg+xml," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='20' height='20'><path d='M4 20 L4 16 L15 5 L19 9 L8 20 Z' fill='none' stroke='#AB7A1E' stroke-width='2' stroke-linejoin='round'/><line x1='13' y1='7' x2='17' y2='11' stroke='#AB7A1E' stroke-width='2'/></svg>"))
+                  ImagePosition: =ImagePosition.Center
+                  Visible: =ThisItem.RowType = "Library"
+                  Width: =24
+                  X: =1060
+                  Y: =20
+            - lblLibChevron:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(60, 60, 80, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Bold
+                  Height: =64
+                  Size: =11
+                  Text: ="("&ThisItem.DirectGroupCount & ")"
+                  Visible: =ThisItem.RowType = "Library"
+                  Width: =48
+                  X: =If(IsBlank(ThisItem.SubTeamName) || ThisItem.SubTeamName = "", 16, 48)
+            - imgLibChevron:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =64
+                  Image: =If(ThisItem.LibraryUrl in colExpandedLibs.LibraryUrl, "data:image/svg+xml," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16'><path d='M6 9l6 6 6-6' stroke='#3C3C50' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16'><path d='M9 6l6 6-6 6' stroke='#3C3C50' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
+                  ImagePosition: =ImagePosition.Center
+                  Visible: =ThisItem.RowType = "Library"
+                  Width: =20
+                  X: =If(IsBlank(ThisItem.SubTeamName) || ThisItem.SubTeamName = "", 52, 84)
+            - lblLibraryHeaderTitle:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(30, 30, 45, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =64
+                  Size: =12
+                  Text: =Substitute(ThisItem.LibraryTitle, "_", " ")
+                  Visible: =ThisItem.RowType = "Library"
+                  Width: =968
+                  X: =If(IsBlank(ThisItem.SubTeamName) || ThisItem.SubTeamName = "", 80, 112)
+            - btnCopyFromHeader:
+                Control: ModernButton@1.0.0
+                Properties:
+                  AccessibleLabel: ="Copy Link"
+                  Height: =36
+                  Icon: ="Copy"
+                  Layout: =ButtonLayout.IconOnly
+                  OnSelect: =Copy(varTenantHost & ThisItem.LibraryUrl)
+                  Text: ="Copy link"
+                  Tooltip: ="Copy Link"
+                  Visible: =ThisItem.RowType = "Library"
+                  Width: =36
+                  X: =1107
+                  Y: =12
+            - btnOpenFromHeader:
+                Control: ModernButton@1.0.0
+                Properties:
+                  Align: =Align.Left
+                  Height: =36
+                  Icon: ="Open"
+                  OnSelect: =Launch(varTenantHost & ThisItem.LibraryUrl)
+                  Text: ="Open"
+                  Tooltip: ="Open in new tab"
+                  Visible: =ThisItem.RowType = "Library"
+                  Width: =100
+                  X: =1157
+                  Y: =12
+            - btnViewPermissions:
+                Control: ModernButton@1.0.0
+                Properties:
+                  AccessibleLabel: ="Copy Link"
+                  Height: =36
+                  Icon: ="People"
+                  Layout: =ButtonLayout.IconAfter
+                  OnSelect: =Launch(ThisItem.SiteUrl & "/_layouts/15/user.aspx?obj=" & EncodeUrl("{" & ThisItem.LibraryId & "}") & ",doclib&List=" & EncodeUrl("{" & ThisItem.LibraryId & "}"))
+                  Text: ="View Permissions"
+                  Tooltip: ="Copy Link"
+                  Visible: =ThisItem.RowType = "Library"
+                  Width: =171
+                  X: =919
+                  Y: =12
+            - btnLibraryHeaderTap:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  Height: =64
+                  HoverFill: =RGBA(210, 213, 228, 0.35)
+                  OnSelect: |-
+                    =If(
+                        ThisItem.LibraryUrl in colExpandedLibs.LibraryUrl,
+                        RemoveIf(colExpandedLibs, LibraryUrl = ThisItem.LibraryUrl),
+                        Collect(colExpandedLibs, {LibraryUrl: ThisItem.LibraryUrl})
+                    )
+                  PressedFill: =RGBA(210, 213, 228, 0.35)
+                  Text: =""
+                  Visible: =ThisItem.RowType = "Library"
+                  Width: =906
+            - recGroupRowBg:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =If(ThisItem.PrincipalType = "Security Group", RGBA(230, 210, 170, 1), RGBA(238, 239, 245, 1))
+                  BorderThickness: =1
+                  DisplayMode: =DisplayMode.View
+                  Fill: =If(ThisItem.PrincipalType = "Security Group", RGBA(250, 243, 224, 1), RGBA(250, 250, 252, 1))
+                  Height: =48
+                  HoverFill: =Self.Fill
+                  PressedFill: =Self.Fill
+                  Text: =""
+                  Visible: =ThisItem.RowType = "Group"
+                  Width: =1306
+                  X: =4
+            - lblGroupChevron:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(90, 90, 105, 1)
+                  Font: =Font.'Open Sans'
+                  Height: =48
+                  Text: =If(ThisItem.MemberCount > 0, "(" & ThisItem.MemberCount & ")", "")
+                  Visible: =ThisItem.RowType = "Group" && ThisItem.PrincipalType <> "Security Group"
+                  Width: =44
+                  X: =36
+            - imgGroupChevron:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =48
+                  Image: =If((ThisItem.LibraryUrl & "|" & ThisItem.GroupName) in colExpandedGroups.GroupKey, "data:image/svg+xml," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16'><path d='M6 9l6 6 6-6' stroke='#5A5A69' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>"), "data:image/svg+xml," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16'><path d='M9 6l6 6-6 6' stroke='#5A5A69' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>"))
+                  ImagePosition: =ImagePosition.Center
+                  Visible: =ThisItem.RowType = "Group" && ThisItem.PrincipalType <> "Security Group"
+                  Width: =20
+                  X: =84
+            - lblGroupName:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(30, 30, 45, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =48
+                  Text: =ThisItem.GroupName & " — " & ThisItem.PermissionLevel
+                  Visible: =ThisItem.RowType = "Group"
+                  Width: =480
+                  X: =104
+            - lblGroupPrincipalTypeBadge:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =If(ThisItem.PrincipalType = "Security Group", RGBA(150, 110, 30, 1), RGBA(60, 90, 155, 1))
+                  Fill: =If(ThisItem.PrincipalType = "Security Group", RGBA(245, 230, 195, 1), RGBA(225, 233, 250, 1))
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  Size: =10
+                  Text: =ThisItem.PrincipalType
+                  Visible: =ThisItem.RowType = "Group"
+                  Width: =140
+                  X: =600
+                  Y: =12
+            - btnGroupRowTap:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Fill: =RGBA(0, 0, 0, 0)
+                  Height: =48
+                  HoverFill: =RGBA(200, 202, 210, 0.35)
+                  OnSelect: |-
+                    =With(
+                        {_key: ThisItem.LibraryUrl & "|" & ThisItem.GroupName},
+                        If(
+                            _key in colExpandedGroups.GroupKey,
+                            RemoveIf(colExpandedGroups, GroupKey = _key),
+                            Collect(colExpandedGroups, {GroupKey: _key})
+                        )
+                    )
+                  PressedFill: =RGBA(200, 202, 210, 0.35)
+                  Text: =""
+                  Visible: =ThisItem.RowType = "Group" && ThisItem.PrincipalType <> "Security Group"
+                  Width: =1106
+                  X: =20
+            - btnGroupViewPermissions:
+                Control: ModernButton@1.0.0
+                Properties:
+                  AccessibleLabel: ="View Permissions"
+                  Appearance: =ButtonAppearance.Outline
+                  Height: =36
+                  Icon: ="People"
+                  Layout: =ButtonLayout.IconOnly
+                  OnSelect: =Launch(ThisItem.SiteUrl & "/_layouts/15/user.aspx?obj=" & EncodeUrl("{" & ThisItem.LibraryId & "}") & ",doclib&List=" & EncodeUrl("{" & ThisItem.LibraryId & "}"))
+                  Text: ="View Permissions"
+                  Tooltip: ="View Permissions for this library"
+                  Visible: =ThisItem.RowType = "Group"
+                  Width: =36
+                  X: =1258
+                  Y: =6
+            - recMemberRowBg:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(242, 243, 247, 1)
+                  BorderThickness: =1
+                  DisplayMode: =DisplayMode.View
+                  Fill: =RGBA(255, 255, 255, 1)
+                  HoverFill: =RGBA(255, 255, 255, 1)
+                  PressedFill: =RGBA(255, 255, 255, 1)
+                  Text: =""
+                  Visible: =ThisItem.RowType = "Member"
+                  Width: =1286
+                  X: =24
+            - lblMemberName:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(60, 60, 80, 1)
+                  Font: =Font.'Open Sans'
+                  Size: =12
+                  Text: =ThisItem.GroupName
+                  Visible: =ThisItem.RowType = "Member"
+                  Width: =500
+                  X: =64
+            - lblMemberPrincipalTypeBadge:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =RGBA(120, 120, 135, 1)
+                  Fill: =RGBA(240, 240, 245, 1)
+                  Font: =Font.'Open Sans'
+                  Height: =24
+                  Size: =10
+                  Text: =ThisItem.PrincipalType
+                  Visible: =ThisItem.RowType = "Member"
+                  Width: =130
+                  X: =600
+                  Y: =8
+      - recNavBarBg_2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(30, 30, 45, 1)
+            Height: =48
+            HoverFill: =RGBA(30, 30, 45, 1)
+            PressedFill: =RGBA(30, 30, 45, 1)
+            RadiusBottomLeft: =5
+            RadiusBottomRight: =5
+            RadiusTopLeft: =5
+            RadiusTopRight: =5
+            Text: =""
+            Width: =678
+      - btnNavFilePlan_2:
+          Control: ModernButton@1.0.0
+          Properties:
+            Height: =36
+            OnSelect: =Navigate(scrFilePlan)
+            Text: ="File Plan"
+            Width: =140
+            X: =16
+            Y: =6
+      - btnNavGroupSearch_2:
+          Control: ModernButton@1.0.0
+          Properties:
+            Height: =36
+            OnSelect: =Navigate(scrGroupSearch)
+            Text: ="Group Search"
+            Width: =160
+            X: =164
+            Y: =6
+      - btnNavCreateLibrary_2:
+          Control: ModernButton@1.0.0
+          Properties:
+            Height: =36
+            OnSelect: =Navigate(scrAdminCreateLibrary)
+            Text: ="Create Library"
+            Visible: =varIsAdmin
+            Width: =160
+            X: =332
+            Y: =6
+      - btnNavManageLibraries_2:
+          Control: ModernButton@1.0.0
+          Properties:
+            Height: =36
+            OnSelect: =Navigate(scrManageLibraries)
+            Text: ="Manage Libraries"
+            Visible: =varIsAdmin
+            Width: =160
+            X: =500
+            Y: =6

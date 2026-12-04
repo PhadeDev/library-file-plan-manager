@@ -1,0 +1,317 @@
+Screens:
+  scrEditLibraries:
+    Properties:
+      Fill: =RGBA(245, 246, 250, 1)
+      OnVisible: =Set(varEditSaveStatus, "")
+    Children:
+      - recNavBarBg_4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(30, 30, 45, 1)
+            Height: =48
+            HoverFill: =RGBA(30, 30, 45, 1)
+            PressedFill: =RGBA(30, 30, 45, 1)
+            RadiusBottomLeft: =5
+            RadiusBottomRight: =5
+            RadiusTopLeft: =5
+            RadiusTopRight: =5
+            Text: =""
+            Width: =675
+      - btnNavFilePlan_4:
+          Control: ModernButton@1.0.0
+          Properties:
+            Height: =36
+            OnSelect: =Navigate(scrFilePlan)
+            Text: ="File Plan"
+            Width: =140
+            X: =16
+            Y: =6
+      - btnNavGroupSearch_4:
+          Control: ModernButton@1.0.0
+          Properties:
+            Height: =36
+            OnSelect: =Navigate(scrGroupSearch)
+            Text: ="Group Search"
+            Width: =160
+            X: =164
+            Y: =6
+      - btnNavCreateLibrary_4:
+          Control: ModernButton@1.0.0
+          Properties:
+            Height: =36
+            OnSelect: =Navigate(scrAdminCreateLibrary)
+            Text: ="Create Library"
+            Visible: =varIsAdmin
+            Width: =160
+            X: =332
+            Y: =6
+      - btnNavManageLibraries_4:
+          Control: ModernButton@1.0.0
+          Properties:
+            Height: =36
+            OnSelect: =Navigate(scrManageLibraries)
+            Text: ="Manage Libraries"
+            Visible: =varIsAdmin
+            Width: =160
+            X: =500
+            Y: =6
+      - lblTitle_4:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(30, 30, 45, 1)
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Semibold
+            Size: =22
+            Text: ="Edit " & CountRows(colEditQueue) & " Librar" & If(CountRows(colEditQueue) = 1, "y", "ies")
+            Width: =700
+            X: =32
+            Y: =74
+      - lblSubtitle_2:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(120, 120, 135, 1)
+            Font: =Font.'Open Sans'
+            Size: =12
+            Text: ="Change whatever you need on each, then Save All applies every change in one go. Library URLs can't be changed here — do that directly in SharePoint if it's ever genuinely needed."
+            Width: =900
+            X: =32
+            Y: =112
+      - recAccessDeniedBg_2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(210, 150, 150, 1)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(250, 235, 235, 1)
+            Height: =60
+            HoverFill: =RGBA(250, 235, 235, 1)
+            PressedFill: =RGBA(250, 235, 235, 1)
+            Text: =""
+            Visible: =!varIsAdmin
+            Width: =600
+            X: =32
+            Y: =150
+      - lblAccessDenied_2:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(140, 40, 40, 1)
+            Font: =Font.'Open Sans'
+            Height: =60
+            Text: ="This screen is restricted. Your account (" & User().Email & ") isn't on the admin list."
+            Visible: =!varIsAdmin
+            Width: =560
+            X: =52
+            Y: =150
+      - btnBack:
+          Control: ModernButton@1.0.0
+          Properties:
+            Height: =40
+            OnSelect: =Navigate(scrManageLibraries, ScreenTransition.UnCover)
+            Text: ="Back Without Saving"
+            Visible: =varIsAdmin
+            Width: =190
+            X: =32
+            Y: =166
+      - btnSaveAll:
+          Control: ModernButton@1.0.0
+          Properties:
+            DisplayMode: =If(varEditSaving, DisplayMode.Disabled, DisplayMode.Edit)
+            Height: =40
+            OnSelect: |-
+              =Set(varEditSaving, true);
+              ForAll(
+                  colEditQueue,
+                  With(
+                      {_url: LibraryUrl, _pretty: PrettyName, _team: TeamName, _subTeam: SubTeamName, _limited: IsLimited},
+                      Patch(
+                          LibraryFilePlan,
+                          LookUp(LibraryFilePlan, LibraryUrl = _url),
+                          {
+                              PrettyName: _pretty,
+                              Team: LookUp(Choices(LibraryFilePlan.Team), Value = _team),
+                              SubTeam: {Value: _subTeam},
+                              IsLimited: _limited
+                          }
+                      )
+                  )
+              );
+              Set(varEditSaving, false);
+              Set(varEditSaveStatus, "Saved " & CountRows(colEditQueue) & " librar" & If(CountRows(colEditQueue) = 1, "y", "ies") & ".");
+              ClearCollect(colFilePlan, LibraryFilePlan);
+              ClearCollect(colFilePlanFiltered, AddColumns(colFilePlan, TeamName, If(IsBlank(Team.Value) || Team.Value = "", "Uncategorised", Team.Value), SubTeamName, Coalesce(SubTeam.Value, ""), EffectiveName, If(IsBlank(PrettyName) || PrettyName = "", Title, PrettyName)));
+              ClearCollect(colTeamGroups, Sort(AddColumns(GroupBy(colFilePlanFiltered, TeamName, GroupedItems), ItemCount, CountRows(GroupedItems), TeamSortKey, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName)), TeamSortKey, SortOrder.Ascending));
+              ClearCollect(colSubTeamGroups, AddColumns(GroupBy(Filter(colFilePlanFiltered, !IsBlank(SubTeamName) && SubTeamName <> ""), TeamName, SubTeamName, GroupedItems), ItemCount, CountRows(GroupedItems)));
+              Clear(colFlatSource);
+              Collect(colFlatSource, AddColumns(colTeamGroups, RowType, "Team", SortKey, TeamSortKey, SubSortKey, "", RankInGroup, 0));
+              Collect(colFlatSource, AddColumns(colSubTeamGroups, RowType, "SubTeam", SortKey, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName), SubSortKey, SubTeamName, RankInGroup, 1));
+              Collect(colFlatSource, AddColumns(colFilePlanFiltered, RowType, "Library", SortKey, If(TeamName = "Uncategorised", "zzz_" & TeamName, TeamName), SubSortKey, If(IsBlank(SubTeamName) || SubTeamName = "", "zzz_none", SubTeamName), RankInGroup, If(IsBlank(SubTeamName) || SubTeamName = "", 1, 2)));
+              Clear(colSelectedLibraries)
+            Text: ="Save All"
+            Visible: =varIsAdmin
+            Width: =140
+            X: =1158
+            Y: =166
+      - lblSaveStatus:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(124, 77, 255, 1)
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            Size: =12
+            Text: =If(varEditSaving, "Saving...", varEditSaveStatus)
+            Visible: =varIsAdmin && (varEditSaving || !IsBlank(varEditSaveStatus))
+            Width: =900
+            X: =32
+            Y: =214
+      - lblLimitedNote:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(180, 120, 30, 1)
+            Font: =Font.'Open Sans'
+            Height: =24
+            Size: =11
+            Text: ="Flipping ""Limited access"" here only corrects the record. If real SharePoint permissions are actually wrong, that still needs fixing directly in SharePoint (or via Manage Permissions, once built)."
+            Visible: =varIsAdmin
+            Width: =900
+            X: =32
+            Y: =242
+      - galEditCards:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Height: =600
+            Items: =colEditQueue
+            LoadingSpinner: =LoadingSpinner.None
+            TemplatePadding: =8
+            TemplateSize: =148
+            Visible: =varIsAdmin
+            Width: =1318
+            X: =32
+            Y: =168
+          Children:
+            - recCardBg:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(230, 233, 245, 1)
+                  BorderThickness: =1
+                  DisplayMode: =DisplayMode.View
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =140
+                  HoverFill: =Self.Fill
+                  PressedFill: =Self.Fill
+                  Text: =""
+                  Width: =1302
+            - lblCardTitle:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(30, 30, 45, 1)
+                  Font: =Font.'Open Sans'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =28
+                  Size: =15
+                  Text: =Substitute(ThisItem.EffectiveName, "_", " ")
+                  Width: =700
+                  X: =20
+                  Y: =12
+            - lblCardUrl:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(150, 150, 165, 1)
+                  Font: =Font.'Open Sans'
+                  Height: =20
+                  Size: =10
+                  Text: =ThisItem.LibraryUrl
+                  Width: =700
+                  X: =20
+                  Y: =40
+            - lblPrettyNameLbl:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(90, 90, 105, 1)
+                  Font: =Font.'Open Sans'
+                  Height: =18
+                  Size: =11
+                  Text: ="Pretty Name"
+                  Width: =260
+                  X: =20
+                  Y: =66
+            - txtCardPrettyName:
+                Control: ModernTextInput@1.1.2
+                Properties:
+                  Default: =ThisItem.PrettyName
+                  Height: =40
+                  OnChange: |-
+                    =Patch(colEditQueue, ThisItem, {PrettyName: Self.Text})
+                  Width: =260
+                  X: =20
+                  Y: =86
+            - lblTeamLbl_1:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(90, 90, 105, 1)
+                  Font: =Font.'Open Sans'
+                  Height: =18
+                  Size: =11
+                  Text: ="Team"
+                  Width: =240
+                  X: =300
+                  Y: =66
+            - drpCardTeam:
+                Control: ModernDropdown@1.0.3
+                Properties:
+                  Default: =LookUp(Choices(LibraryFilePlan.Team), Value = ThisItem.TeamName)
+                  Height: =40
+                  ItemDisplayText: =ThisItem.Value
+                  Items: =Choices(LibraryFilePlan.Team)
+                  OnChange: |-
+                    =Patch(colEditQueue, ThisItem, {TeamName: Self.Selected.Value})
+                  Width: =240
+                  X: =300
+                  Y: =86
+            - lblSubTeamLbl_1:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(90, 90, 105, 1)
+                  Font: =Font.'Open Sans'
+                  Height: =18
+                  Size: =11
+                  Text: ="Sub-Team"
+                  Width: =240
+                  X: =560
+                  Y: =66
+            - txtCardSubTeam:
+                Control: ModernTextInput@1.1.2
+                Properties:
+                  Default: =ThisItem.SubTeamName
+                  Height: =40
+                  OnChange: |-
+                    =Patch(colEditQueue, ThisItem, {SubTeamName: Self.Text})
+                  Placeholder: ="Optional"
+                  Width: =240
+                  X: =560
+                  Y: =86
+            - chkCardIsLimited:
+                Control: CheckBox@0.0.30
+                Properties:
+                  BasePaletteColor: =RGBA(155, 45, 25, 1)
+                  CheckboxSize: =22
+                  Checked: =ThisItem.IsLimited
+                  Label: ="Limited access"
+                  OnCheck: |-
+                    =Patch(colEditQueue, ThisItem, {IsLimited: true})
+                  OnUncheck: |-
+                    =Patch(colEditQueue, ThisItem, {IsLimited: false})
+                  Width: =220
+                  X: =820
+                  Y: =78
+            - btnRemoveFromCart:
+                Control: ModernButton@1.0.0
+                Properties:
+                  OnSelect: =RemoveIf(colEditQueue, LibraryUrl = ThisItem.LibraryUrl)
+                  Text: ="Remove"
+                  Width: =84
+                  X: =1214
+                  Y: =12
