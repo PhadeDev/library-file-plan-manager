@@ -33,7 +33,7 @@
     <main id="main">
       <div class="topline">
         <span class="pill">v6.0</span>
-        <span class="pill" data-pill-updated="2026-12-08T10:48:23Z" data-git="@app:library-file-plan-manager:docs"></span>
+        <span class="pill" data-pill-updated="2026-01-01T00:00:00Z" data-git="@app:library-file-plan-manager:docs"></span>
         <a class="pill" href="yaml.html" style="text-decoration:none;">📋 Screen YAML Vault →</a>
       </div>
       <h1>Library &amp; File Plan Manager</h1>
@@ -1641,11 +1641,11 @@
             Y: =26
 </pre></details>
         </div>
-        <h3>scrManageLibraries <span class="ver">v2.13</span></h3>
-        <p>Admins only. File counts and dates, bulk delete, Rename URL, a one-click Edit button on each library, Email CSV, and send libraries to the edit cart. Coming back from the edit screen keeps your search and filters. Paste together with scrEditLibraries v2.5.</p>
-        <p><strong>Needs first:</strong> Add the flows <code>FP-RenameLibrary(App)</code> and <code>FP-EmailLibraryCsv(App)</code> under Data, and the <code>LibraryFileCount</code> column (section 4), before pasting.</p>
+        <h3>scrManageLibraries <span class="ver">v2.14</span></h3>
+        <p>Admins only. File counts and dates, bulk delete, Rename URL, Rename name (the library name in SharePoint), a one-click Edit button on each library, Email CSV, and send libraries to the edit cart. Coming back from the edit screen keeps your search and filters. Paste together with scrEditLibraries v2.5.</p>
+        <p><strong>Needs first:</strong> Add the flows <code>FP-RenameLibrary(App)</code>, <code>FP-RenameLibraryTitle(App)</code> (section 3, create as new) and <code>FP-EmailLibraryCsv(App)</code> under Data, and the <code>LibraryFileCount</code> column (section 4), before pasting.</p>
         <div class="code-card" data-kind="yaml">
-          <div class="code-toolbar"><div class="code-meta"><span>scrManageLibraries v2.13</span><span class="code-stamp" data-updated="2026-12-08T10:37:27Z">Code last changed 08/12/2026 10:37 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>scrManageLibraries v2.14</span><span class="code-stamp" data-updated="2026-12-08T10:48:24Z">Code last changed 08/12/2026 10:48 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
           <details><summary>Show code</summary><pre>Screens:
   scrManageLibraries:
     Properties:
@@ -1655,6 +1655,7 @@
             varMgmtKeep &amp;&amp; !varMgmtDirty,
             Set(varMgmtKeep, false);
             Set(varRenameVisible, false);
+            Set(varTitleVisible, false);
             Set(varDeleteStatus, ""),
         Set(varMgmtLoading, true);
         Reset(txtSearch_2);
@@ -1684,6 +1685,7 @@
         Clear(colSelectedLibraries);
         Set(varConfirmOverrideVisible, false);
         Set(varRenameVisible, false);
+        Set(varTitleVisible, false);
         Set(varDeleteStatus, "");
         Set(varMgmtLoading, false);
             Set(varMgmtKeep, false);
@@ -2357,6 +2359,25 @@
                   Width: =95
                   X: =1050
                   Y: =18
+            - btnRowRenameTitle:
+                Control: ModernButton@1.0.0
+                Properties:
+                  Appearance: =ButtonAppearance.Outline
+                  Height: =32
+                  OnSelect: |-
+                    =Set(varTitleTarget, ThisItem);
+                    Set(varTitleStatus, "");
+                    Set(varTitleStatusOk, false);
+                    Set(varTitleChecked, "");
+                    Set(varTitleSuggestion, Trim(Coalesce(ThisItem.Name, ThisItem.EffectiveName)));
+                    Reset(txtTitleNew);
+                    Set(varTitleVisible, true)
+                  Text: ="Rename name"
+                  Tooltip: ="Change the library's name in SharePoint"
+                  Visible: =ThisItem.RowType = "Library"
+                  Width: =128
+                  X: =1022
+                  Y: =58
       - recOverlayBg_1:
           Control: Classic/Button@2.2.0
           Properties:
@@ -2934,6 +2955,264 @@
             Width: =200
             X: =775
             Y: =620
+      - recTitleOverlay:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(0, 0, 0, 0.45)
+            Height: =768
+            HoverFill: =Self.Fill
+            PressedFill: =Self.Fill
+            Text: =""
+            Visible: =varTitleVisible
+            Width: =1318
+      - recTitleCard:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(200, 202, 214, 1)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =440
+            HoverFill: =Self.Fill
+            PressedFill: =Self.Fill
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Text: =""
+            Visible: =varTitleVisible
+            Width: =680
+            X: =319
+            Y: =100
+      - lblTitleHeading:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Open Sans'
+            Width: =632
+            X: =343
+            Color: =RGBA(30, 30, 45, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            Size: =18
+            Y: =116
+            Text: |-
+              ="Change library name"
+            Visible: =varTitleVisible
+      - lblTitlePlanName:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Open Sans'
+            Width: =632
+            X: =343
+            Color: =RGBA(30, 30, 45, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            Size: =13
+            Y: =156
+            Text: |-
+              ="Shown in the app:  " &amp; varTitleTarget.EffectiveName
+            Visible: =varTitleVisible
+      - lblTitleNow:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Open Sans'
+            Width: =632
+            X: =343
+            Color: =RGBA(30, 30, 45, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            Size: =13
+            Y: =180
+            Text: |-
+              ="Library name in SharePoint now:  " &amp; If(IsBlank(varTitleTarget.Name), "(not recorded)", varTitleTarget.Name)
+            Visible: =varTitleVisible
+      - lblTitleNewLbl:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Open Sans'
+            Width: =632
+            X: =343
+            Color: =RGBA(30, 30, 45, 1)
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            Size: =13
+            Y: =214
+            Text: |-
+              ="New library name in SharePoint"
+            Visible: =varTitleVisible
+      - lblTitleHelp:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Open Sans'
+            Width: =632
+            X: =343
+            Color: =RGBA(80, 80, 100, 1)
+            Height: =40
+            Size: =12
+            Y: =238
+            Text: |-
+              ="Only the name people see changes. The web address stays the same; use Rename URL for that. Letters, numbers, spaces, hyphens, ampersands and brackets are fine."
+            Visible: =varTitleVisible
+      - txtTitleNew:
+          Control: ModernTextInput@1.1.2
+          Properties:
+            BorderColor: =RGBA(200, 202, 214, 1)
+            BorderThickness: =1
+            Color: =RGBA(30, 30, 45, 1)
+            Default: =varTitleSuggestion
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =44
+            Visible: =varTitleVisible
+            Width: =632
+            X: =343
+            Y: =286
+      - btnTitleUsePlanName:
+          Control: ModernButton@1.0.0
+          Properties:
+            Appearance: =ButtonAppearance.Outline
+            DisplayMode: =If(varTitleBusy, DisplayMode.Disabled, DisplayMode.Edit)
+            Height: =32
+            OnSelect: |-
+              =Set(varTitleSuggestion, Trim(varTitleTarget.EffectiveName));
+              Set(varTitleChecked, "");
+              Set(varTitleStatus, "");
+              Reset(txtTitleNew)
+            Text: ="Use the name shown in the app"
+            Visible: =varTitleVisible
+            Width: =260
+            X: =343
+            Y: =336
+      - lblTitleInline:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Open Sans'
+            Width: =632
+            X: =343
+            Color: =RGBA(176, 40, 30, 1)
+            Height: =22
+            Size: =12
+            Y: =376
+            Text: |-
+              =If(IsBlank(Trim(txtTitleNew.Text)), "", If(!IsMatch(Trim(txtTitleNew.Text), "[^&lt;&gt;""|\\/#%*:?{}~]+"), "That name uses a character that is not allowed.", If(Trim(txtTitleNew.Text) = Trim(varTitleTarget.Name), "That is the same as the current name.", "")))
+            Visible: =varTitleVisible
+      - lblTitleStatus:
+          Control: Label@2.5.1
+          Properties:
+            Font: =Font.'Open Sans'
+            Width: =632
+            X: =343
+            Color: =If(varTitleStatusOk, RGBA(21, 62, 53, 1), RGBA(176, 40, 30, 1))
+            FontWeight: =FontWeight.Semibold
+            Height: =52
+            Size: =12
+            Y: =400
+            Text: |-
+              =varTitleStatus
+            Visible: =varTitleVisible &amp;&amp; !IsBlank(varTitleStatus)
+      - btnTitleCancel:
+          Control: ModernButton@1.0.0
+          Properties:
+            Appearance: =ButtonAppearance.Outline
+            DisplayMode: =If(varTitleBusy, DisplayMode.Disabled, DisplayMode.Edit)
+            Height: =40
+            OnSelect: |-
+              =Set(varTitleVisible, false)
+            Text: ="Cancel"
+            Visible: =varTitleVisible
+            Width: =140
+            X: =343
+            Y: =470
+      - btnTitleCheck:
+          Control: ModernButton@1.0.0
+          Properties:
+            DisplayMode: =If(varTitleBusy || !(Len(Trim(txtTitleNew.Text)) &gt; 0 &amp;&amp; Len(Trim(txtTitleNew.Text)) &lt;= 200 &amp;&amp; IsMatch(Trim(txtTitleNew.Text), "[^&lt;&gt;""|\\/#%*:?{}~]+") &amp;&amp; Trim(txtTitleNew.Text) &lt;&gt; Trim(varTitleTarget.Name)), DisplayMode.Disabled, DisplayMode.Edit)
+            Height: =40
+            OnSelect: |-
+              =Set(varTitleBusy, true);
+              Set(varTitleStatusOk, false);
+              Set(varTitleStatus, "Checking...");
+              Set(varTitleError, false);
+              Set(varTitleChecked, "");
+              IfError(
+                  Set(varTitleResp, 'FP-RenameLibraryTitle(App)'.Run(varTitleTarget.LibraryUrl, Trim(txtTitleNew.Text), {Confirm: "CHECK"})),
+                  Set(varTitleError, true)
+              );
+              Set(varTitleBusy, false);
+              If(
+                  varTitleError,
+                  Set(varTitleStatus, "The check could not run. Make sure the FP-RenameLibraryTitle(App) flow is added to this app (Data panel) and turned on in Power Automate."),
+                  Set(varTitleStatusOk, varTitleResp.Success);
+                  Set(varTitleStatus, varTitleResp.Message);
+                  If(varTitleResp.Success, Set(varTitleChecked, Trim(txtTitleNew.Text)))
+              )
+            Text: =If(varTitleBusy, "Working...", "1. Check")
+            Visible: =varTitleVisible
+            Width: =200
+            X: =503
+            Y: =470
+      - btnTitleNow:
+          Control: ModernButton@1.0.0
+          Properties:
+            BasePaletteColor: =RGBA(190, 50, 50, 1)
+            DisplayMode: =If(varTitleBusy || Trim(txtTitleNew.Text) &lt;&gt; varTitleChecked || IsBlank(varTitleChecked), DisplayMode.Disabled, DisplayMode.Edit)
+            Height: =40
+            OnSelect: |-
+              =Set(varTitleBusy, true);
+              Set(varTitleStatusOk, false);
+              Set(varTitleStatus, "Changing the name... this can take up to a minute.");
+              Set(varTitleError, false);
+              IfError(
+                  Set(varTitleResp, 'FP-RenameLibraryTitle(App)'.Run(varTitleTarget.LibraryUrl, Trim(txtTitleNew.Text), {Confirm: "RENAME"})),
+                  Set(varTitleError, true)
+              );
+              Set(varTitleBusy, false);
+              If(
+                  varTitleError,
+                  Set(varTitleStatus, "Something went wrong part-way. The name may or may not have changed. Open the library in SharePoint to check, then press Refresh."),
+                  Set(varTitleStatusOk, varTitleResp.Success);
+                  Set(varTitleStatus, varTitleResp.Message);
+                  If(
+                      varTitleResp.Success,
+                      Set(varTitleChecked, "");
+                      Refresh('PermissionIndex');
+                      ClearCollect(colPermissionIndex, Filter('PermissionIndex', PermissionLevel &lt;&gt; "Limited Access" &amp;&amp; PrincipalType &lt;&gt; "User"));
+                      Refresh(LibraryFilePlan);
+                      ClearCollect(colFilePlan, LibraryFilePlan);
+                      ClearCollect(colFilePlanFiltered, AddColumns(colFilePlan, TeamName, If(IsBlank(Team.Value) || Team.Value = "", "Uncategorised", Team.Value), SubTeamName, Coalesce(SubTeam.Value, ""), EffectiveName, If(IsBlank(PrettyName) || PrettyName = "", Title, PrettyName)));
+                      ClearCollect(
+                          colManageFiltered,
+                          AddColumns(
+                              Filter(
+                                  colFilePlanFiltered,
+                                  (IsBlank(Trim(txtSearch_2.Text)) || txtSearch_2.Text in EffectiveName) &amp;&amp; (Coalesce(drpTeamFilter.Selected.TeamName, "All Teams") = "All Teams" || TeamName = drpTeamFilter.Selected.TeamName) &amp;&amp; (Switch(Coalesce(drpMgmtFileCount.Selected.Value, "All file counts"), "0 files", !IsBlank(LibraryFileCount) &amp;&amp; LibraryFileCount = 0, "5 or fewer files", !IsBlank(LibraryFileCount) &amp;&amp; LibraryFileCount &lt;= 5, "10 or fewer files", !IsBlank(LibraryFileCount) &amp;&amp; LibraryFileCount &lt;= 10, "Stats missing", IsBlank(LibraryFileCount) || IsBlank(LibraryCreated), true)) &amp;&amp; (Switch(Coalesce(drpMgmtAge.Selected.Value, "Any library age"), "6+ months old", !IsBlank(LibraryCreated) &amp;&amp; LibraryCreated &lt;= DateAdd(Today(), -6, TimeUnit.Months), "1+ year old", !IsBlank(LibraryCreated) &amp;&amp; LibraryCreated &lt;= DateAdd(Today(), -12, TimeUnit.Months), true))
+                              ),
+                              NameSaysLtd, "_LTD" in Upper(LibraryUrl) || "(LTD)" in Upper(EffectiveName), PermsBroken, LibraryUrl in colPermissionIndex.LibraryUrl
+                          )
+                      );
+                      ClearCollect(colManageTeamGroups, Sort(AddColumns(GroupBy(colManageFiltered, TeamName, GroupedItems), ItemCount, CountRows(GroupedItems), TeamSortKey, If(TeamName = "Uncategorised", "zzz_" &amp; TeamName, TeamName)), TeamSortKey, SortOrder.Ascending));
+                      ClearCollect(colManageSubTeamGroups, AddColumns(GroupBy(Filter(colManageFiltered, !IsBlank(SubTeamName) &amp;&amp; SubTeamName &lt;&gt; ""), TeamName, SubTeamName, GroupedItems), ItemCount, CountRows(GroupedItems)));
+                      Clear(colManageFlatSource);
+                      Collect(colManageFlatSource, AddColumns(colManageTeamGroups, RowType, "Team", SortKey, TeamSortKey, SubSortKey, "", RankInGroup, 0));
+                      Collect(colManageFlatSource, AddColumns(colManageSubTeamGroups, RowType, "SubTeam", SortKey, If(TeamName = "Uncategorised", "zzz_" &amp; TeamName, TeamName), SubSortKey, SubTeamName, RankInGroup, 1));
+                      Collect(colManageFlatSource, AddColumns(colManageFiltered, RowType, "Library", SortKey, If(TeamName = "Uncategorised", "zzz_" &amp; TeamName, TeamName), SubSortKey, If(IsBlank(SubTeamName) || SubTeamName = "", "zzz_none", SubTeamName), RankInGroup, If(IsBlank(SubTeamName) || SubTeamName = "", 1, 2)));
+                      If(
+                          !IsBlank(Trim(txtSearch_2.Text)) || drpTeamFilter.Selected.TeamName &lt;&gt; "All Teams" || Coalesce(drpMgmtFileCount.Selected.Value, "All file counts") &lt;&gt; "All file counts" || Coalesce(drpMgmtAge.Selected.Value, "Any library age") &lt;&gt; "Any library age",
+                          ClearCollect(colMgmtExpandedTeams, ShowColumns(colManageTeamGroups, TeamName));
+                          ClearCollect(colMgmtExpandedSubTeams, AddColumns(colManageSubTeamGroups, SubTeamKey, TeamName &amp; "|" &amp; SubTeamName)),
+                          Clear(colMgmtExpandedTeams);
+                          Clear(colMgmtExpandedSubTeams)
+                      );
+                      Notify("Library name changed to " &amp; varTitleResp.NewTitle, NotificationType.Success);
+                      Set(varTitleVisible, false)
+                  )
+              )
+            Text: ="2. Rename now"
+            Visible: =varTitleVisible
+            Width: =200
+            X: =775
+            Y: =470
 </pre></details>
         </div>
         <h3>scrGroupSearch <span class="ver">v3.16</span></h3>
@@ -4431,6 +4710,7 @@
           <tr><td><strong>FP-DeleteLibraries(App)</strong></td><td><a href="https://github.com/PhadeDev/library-file-plan-manager/raw/main/flows/DeleteLibraries_SchemaFix_flow_import.zip">DeleteLibraries_SchemaFix_flow_import.zip</a></td><td>Deletes libraries chosen on Manage Libraries.</td><td>Update</td></tr>
           <tr><td><strong>Manage Library Permissions</strong></td><td><a href="https://github.com/PhadeDev/library-file-plan-manager/raw/main/flows/ManageLibraryPermissions_flow_import.zip">ManageLibraryPermissions_flow_import.zip</a></td><td>Lists, adds or removes a group on a library.</td><td>Update</td></tr>
           <tr><td><strong>FP-RenameLibrary(App)</strong></td><td><a href="https://github.com/PhadeDev/library-file-plan-manager/raw/main/flows/RenameLibrary_flow_import.zip">RenameLibrary_flow_import.zip</a></td><td>Renames a library's web address. Run by Rename URL on Manage Libraries.</td><td>Create as new</td></tr>
+          <tr><td><strong>FP-RenameLibraryTitle(App)</strong></td><td><a href="https://github.com/PhadeDev/library-file-plan-manager/raw/main/flows/RenameLibraryTitle_flow_import.zip">RenameLibraryTitle_flow_import.zip</a></td><td>Renames a library's display name in SharePoint (the web address stays). Run by Rename name on Manage Libraries.</td><td>Create as new</td></tr>
           <tr><td><strong>FP-EmailLibraryCsv(App)</strong></td><td><a href="https://github.com/PhadeDev/library-file-plan-manager/raw/main/flows/EmailLibraryCsv_flow_import.zip">EmailLibraryCsv_flow_import.zip</a></td><td>Emails the library list as a CSV. Needs your Office 365 Outlook connection.</td><td>Create as new</td></tr>
         </table>
       </section>

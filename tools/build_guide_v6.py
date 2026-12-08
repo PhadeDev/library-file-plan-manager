@@ -59,9 +59,9 @@ SCREENS = [
     ('scrAdminCreateLibrary', 'v2.3', read('docs/downloads/scrAdminCreateLibrary-v2.3.yaml'),
      'Admins only. Three-step wizard to create or register a library, a waiting list on the right, and the Permission Index button.',
      None),
-    ('scrManageLibraries', 'v2.13', read('docs/downloads/scrManageLibraries-v2.13.yaml'),
-     'Admins only. File counts and dates, bulk delete, Rename URL, a one-click Edit button on each library, Email CSV, and send libraries to the edit cart. Coming back from the edit screen keeps your search and filters. Paste together with scrEditLibraries v2.5.',
-     'Add the flows <code>FP-RenameLibrary(App)</code> and <code>FP-EmailLibraryCsv(App)</code> under Data, and the <code>LibraryFileCount</code> column (section 4), before pasting.'),
+    ('scrManageLibraries', 'v2.14', read('docs/downloads/scrManageLibraries-v2.14.yaml'),
+     'Admins only. File counts and dates, bulk delete, Rename URL, Rename name (the library name in SharePoint), a one-click Edit button on each library, Email CSV, and send libraries to the edit cart. Coming back from the edit screen keeps your search and filters. Paste together with scrEditLibraries v2.5.',
+     'Add the flows <code>FP-RenameLibrary(App)</code>, <code>FP-RenameLibraryTitle(App)</code> (section 3, create as new) and <code>FP-EmailLibraryCsv(App)</code> under Data, and the <code>LibraryFileCount</code> column (section 4), before pasting.'),
     ('scrGroupSearch', 'v3.16', keep('docs/downloads/scrGroupSearch-v3.16.yaml', lambda: embedded_yaml('docs/screens/scrGroupSearch.html')),
      'Search by group or library name. Reads the PermissionIndex list.',
      'Needs the App.OnStart in section 5.'),
@@ -100,7 +100,7 @@ def card(label, body, kind='text', iso=''):
 EVID = {
     'scrFilePlan': ['docs/downloads/scrFilePlan-v2.13.yaml'],
     'scrAdminCreateLibrary': ['docs/downloads/scrAdminCreateLibrary-v2.3.yaml'],
-    'scrManageLibraries': ['docs/downloads/scrManageLibraries-v2.13.yaml'],
+    'scrManageLibraries': ['docs/downloads/scrManageLibraries-v2.14.yaml'],
     'scrGroupSearch': ['docs/screens/scrGroupSearch.html'],
     'scrEditLibraries': ['docs/downloads/scrEditLibraries-v2.5.yaml'],
 }
@@ -129,6 +129,7 @@ FLOWS = [
     ('FP-DeleteLibraries(App)', 'DeleteLibraries_SchemaFix_flow_import.zip', 'Deletes libraries chosen on Manage Libraries.', 'Update'),
     ('Manage Library Permissions', 'ManageLibraryPermissions_flow_import.zip', 'Lists, adds or removes a group on a library.', 'Update'),
     ('FP-RenameLibrary(App)', 'RenameLibrary_flow_import.zip', 'Renames a library\'s web address. Run by Rename URL on Manage Libraries.', 'Create as new'),
+    ('FP-RenameLibraryTitle(App)', 'RenameLibraryTitle_flow_import.zip', 'Renames a library\'s display name in SharePoint (the web address stays). Run by Rename name on Manage Libraries.', 'Create as new'),
     ('FP-EmailLibraryCsv(App)', 'EmailLibraryCsv_flow_import.zip', 'Emails the library list as a CSV. Needs your Office 365 Outlook connection.', 'Create as new'),
 ]
 GH = 'https://github.com/PhadeDev/library-file-plan-manager/raw/main/flows/'
