@@ -227,8 +227,6 @@ PAGE = '''<!DOCTYPE html>
 %(json_main)s%(json_safe)s          </li>
           <li>On a new test page, add a <strong>List</strong> web part, choose <code>LibraryFilePlan</code>, pick the test view, and publish.</li>
           <li>For the other teams, make one view per team with the same settings and paste the same JSON, changing only the Team filter.</li>
-          <li><strong>Temporary row-width test:</strong> paste this in place of the JSON above, expand a group of five or more libraries, screenshot it, then paste the v5 JSON back. Each row gets a different width setting, labelled in red at its right end.
-%(probe)s          </li>
         </ol>
       </section>
 
@@ -319,7 +317,6 @@ out = PAGE % {
     'formula': card('Calculated column formula', FORMULA, iso=evidence('docs/downloads/team-view-v5.json')),
     'json_main': card('team-view-v5.json (main, with green headers)', json_main, iso=evidence('docs/downloads/team-view-v5.json')),
     'json_safe': card('team-view-v5-safe.json (rows only)', json_safe, iso=evidence('docs/downloads/team-view-v5-safe.json')),
-    'probe': card('Row-width test (temporary)', read('docs/downloads/probe-row-width.json').strip(), iso=evidence('docs/downloads/probe-row-width.json')),
     'flows': flow_rows,
     'lfp': table(LFP),
     'pi': table(PI),
