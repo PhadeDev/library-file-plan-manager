@@ -1,4 +1,5 @@
-"""Builds the SharePoint list-view JSON for team pages (docs/downloads/team-view-v5*.json).
+"""Builds the SharePoint list-view JSON for team pages (docs/downloads/team-view-v6*.json).
+v6 (09/12/2026): full-width rows. The row is sized from the browser window (@window.innerWidth minus ROW_MINUS) because the list container only follows the ticked column widths. The bottom line is 12 thin coloured blocks that fade to nothing (a CSS gradient is rejected by SharePoint and drops the row), so a row that falls short does not look cut off. ROW_MINUS 280 was calibrated from Allan screenshots (minus 120 overshot by ~130px).
 Run from the repo root: python tools/build_team_view_json.py
 v5 (08/12/2026): v4 drew a second left stripe because the row had a wrapper div. The row is a single link element again (as v2)
 and the indent is a left margin on it. No Open or New tab buttons, plain header (native chevron only), singular 'library'.
@@ -39,7 +40,25 @@ link = {
     ],
 }
 
+ROW_MINUS = 280
 link["style"]["margin-left"] = "62px"
+link["style"]["position"] = "relative"
+link["style"]["width"] = "=toString(@window.innerWidth - %d) + 'px'" % ROW_MINUS
+del link["style"]["border-bottom"]
+
+
+def mix(a, b, t):
+    pa = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
+    pb = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#%02X%02X%02X" % tuple(round(x + (y - x) * t) for x, y in zip(pa, pb))
+
+
+N = 12
+segs = [{"elmType": "div", "style": {"flex-grow": "1", "height": "1px",
+         "background-color": iff(mix("#D0C4CC", "#E4E1E3", max(0.0, (i - 4) / float(N - 5))),
+                                 mix("#D0C4CC", "#FFFFFF", max(0.0, (i - 4) / float(N - 5))))}} for i in range(N)]
+link["children"].append({"elmType": "div", "style": {"position": "absolute", "left": "0px", "right": "0px", "bottom": "0px",
+                                                       "height": "1px", "display": "flex"}, "children": segs})
 row = link
 
 header = {
@@ -60,8 +79,8 @@ full = dict(base)
 full["groupProps"] = {"headerFormatter": header}
 
 for out in ("docs/downloads/", "C:/Users/Phaderon/Projects/SharePoint-HTML-Views-Test/file-plan-team-view/"):
-    for fn, obj in (("team-view-v5.json", full), ("team-view-v5-safe.json", base)):
+    for fn, obj in (("team-view-v6.json", full), ("team-view-v6-safe.json", base)):
         s = json.dumps(obj, indent=2)
         json.loads(s)
         io.open(out + fn, "w", encoding="utf-8", newline="").write(s)
-print("written v5 (main and safe), valid JSON")
+print("written v6 (main and safe), valid JSON")
