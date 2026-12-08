@@ -33,7 +33,7 @@
     <main id="main">
       <div class="topline">
         <span class="pill">v6.0</span>
-        <span class="pill" data-pill-updated="2026-12-08T09:56:21Z" data-git="@app:library-file-plan-manager:docs"></span>
+        <span class="pill" data-pill-updated="2026-01-01T00:00:00Z" data-git="@app:library-file-plan-manager:docs"></span>
         <a class="pill" href="yaml.html" style="text-decoration:none;">📋 Screen YAML Vault →</a>
       </div>
       <h1>Library &amp; File Plan Manager</h1>
@@ -4169,9 +4169,9 @@
 }</pre></details>
         </div>
           </li>
-          <li><strong>Width test, round 3 (temporary).</strong> Paste this over the JSON on the same Team 04 view and Save. Rows label themselves A, B and C (A and C fade the line out at the right using thin colour blocks, not a gradient; if rows go missing, tell me which letters are missing). Send a screenshot.
+          <li><strong>Width test, round 4 (temporary).</strong> Paste this over the JSON on the same Team 04 view and Save. Rows label themselves A, B and C with their widths. All three fade the line out at the right. Send a screenshot, ideally with the page published or in view mode, not editing. Send a screenshot.
         <div class="code-card" data-kind="text">
-          <div class="code-toolbar"><div class="code-meta"><span>probe-row-width-4.json (temporary test)</span><span class="code-stamp" data-updated="2026-12-08T09:48:10Z">Code last changed 08/12/2026 09:48 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>probe-row-width-5.json (temporary test)</span><span class="code-stamp" data-updated="2026-12-08T09:56:21Z">Code last changed 08/12/2026 09:56 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
           <details><summary>Show code</summary><pre>{
   "$schema": "https://developer.microsoft.com/json-schemas/sp/v2/view-formatting.schema.json",
   "hideSelection": true,
@@ -4193,11 +4193,11 @@
       "padding": "12px 16px",
       "text-decoration": "none",
       "color": "#323E48",
-      "border-bottom": "=if(@rowIndex % 3 == 1, '1px solid #D0C4CC', '0px none')",
+      "border-bottom": "=if(@rowIndex % 3 == 99, '1px solid #D0C4CC', '0px none')",
       "border-left": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '6px solid #6B7A8D', '6px solid #532A45')",
       "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#E4E1E3', '#FFFFFF')",
       "margin-left": "62px",
-      "width": "=if(@rowIndex % 3 == 2, toString(@window.innerWidth - 560) + 'px', toString(@window.innerWidth - 640) + 'px')",
+      "width": "=toString(@window.innerWidth - if(@rowIndex % 3 == 0, 120, if(@rowIndex % 3 == 1, 160, 200))) + 'px'",
       "position": "relative"
     },
     "children": [
@@ -4221,7 +4221,7 @@
           },
           {
             "elmType": "span",
-            "txtContent": "=if(toString([$PrettyName]) == '', [$Title], [$PrettyName]) + if(@rowIndex % 3 == 0, '   [A: fade, window ' + toString(@window.innerWidth) + ' minus 640]', if(@rowIndex % 3 == 1, '   [B: plain line, minus 640]', '   [C: fade, minus 560]'))",
+            "txtContent": "=if(toString([$PrettyName]) == '', [$Title], [$PrettyName]) + '   [' + if(@rowIndex % 3 == 0, 'A: minus 120', if(@rowIndex % 3 == 1, 'B: minus 160', 'C: minus 200')) + ', window ' + toString(@window.innerWidth) + ']'",
             "style": {
               "font-size": "15px",
               "font-weight": "600"
@@ -4250,7 +4250,7 @@
           "right": "0px",
           "bottom": "0px",
           "height": "1px",
-          "display": "=if(@rowIndex % 3 == 1, 'none', 'flex')"
+          "display": "=if(@rowIndex % 3 == 99, 'none', 'flex')"
         },
         "children": [
           {

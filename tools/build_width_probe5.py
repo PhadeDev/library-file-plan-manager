@@ -1,4 +1,4 @@
-"""TEMPORARY. docs/downloads/probe-row-width-4.json (round 3). Round 2 showed SharePoint drops rows that use a gradient background-image.
+"""TEMPORARY. docs/downloads/probe-row-width-5.json (round 4: round 3 proved the stepped fade works; rows were narrower than the column-width container, so width must be near the window: minus 120/160/200, all with fade). Round 2 showed SharePoint drops rows that use a gradient background-image.
 The fade is now 12 thin coloured blocks (flex children) along the bottom edge. Rows by @rowIndex % 3:
 A fade + window-640, B plain 1px line + window-640 (control), C fade + window-560. Delete after the result is in."""
 import json, io
@@ -8,9 +8,9 @@ LTD = "(%s == 'yes' || %s == 'true' || %s == '1')" % (S, S, S)
 W = "@window.innerWidth"
 row = v5["rowFormatter"]
 st = row["style"]
-st["width"] = "=if(@rowIndex %% 3 == 2, toString(%s - 560) + 'px', toString(%s - 640) + 'px')" % (W, W)
+st["width"] = "=toString(%s - if(@rowIndex %% 3 == 0, 120, if(@rowIndex %% 3 == 1, 160, 200))) + 'px'" % W
 st["position"] = "relative"
-isb = "@rowIndex %% 3 == 1" % ()
+isb = "@rowIndex %% 3 == 99" % ()
 st["border-bottom"] = "=if(%s, '1px solid #D0C4CC', '0px none')" % isb
 
 def mix(a, b, t):
@@ -28,7 +28,7 @@ row["children"].append(line)
 
 lab = row["children"][0]["children"][1]
 base = lab["txtContent"]
-lab["txtContent"] = "=" + base[1:] + " + if(@rowIndex % 3 == 0, '   [A: fade, window ' + toString(" + W + ") + ' minus 640]', if(@rowIndex % 3 == 1, '   [B: plain line, minus 640]', '   [C: fade, minus 560]'))"
+lab["txtContent"] = "=" + base[1:] + " + '   [' + if(@rowIndex % 3 == 0, 'A: minus 120', if(@rowIndex % 3 == 1, 'B: minus 160', 'C: minus 200')) + ', window ' + toString(" + W + ") + ']'"
 s = json.dumps(v5, indent=2); json.loads(s)
-io.open("docs/downloads/probe-row-width-4.json", "w", encoding="utf-8", newline="").write(s)
+io.open("docs/downloads/probe-row-width-5.json", "w", encoding="utf-8", newline="").write(s)
 print("ok", len(s))
