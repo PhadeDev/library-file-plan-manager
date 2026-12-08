@@ -33,7 +33,7 @@
     <main id="main">
       <div class="topline">
         <span class="pill">v6.0</span>
-        <span class="pill" data-pill-updated="2026-12-08T10:16:05Z" data-git="@app:library-file-plan-manager:docs"></span>
+        <span class="pill" data-pill-updated="2026-01-01T00:00:00Z" data-git="@app:library-file-plan-manager:docs"></span>
         <a class="pill" href="yaml.html" style="text-decoration:none;">📋 Screen YAML Vault →</a>
       </div>
       <h1>Library &amp; File Plan Manager</h1>
@@ -3987,9 +3987,9 @@
           </li>
           <li>On the list, view menu &rarr; <strong>Save view as</strong> &rarr; <code>Team 04 Training (test)</code>.</li>
           <li>View menu &rarr; <strong>Edit current view</strong>. Columns: tick only <code>Title</code>, <code>PrettyName</code>, <code>LibraryUrl</code>, <code>IsLimited</code>, <code>SubTeamSort</code>. Leave <code>Team</code> and <code>SubTeam</code> unticked: the filter and the grouping still work, and every extra ticked column makes the list about 192px wider, which breaks narrow web parts. Sort by <code>Title</code> ascending. Filter: <code>Team</code> equals the Team 04 choice. Group by <code>SubTeamSort</code> ascending. Item limit 200. OK.</li>
-          <li>View menu &rarr; <strong>Format current view</strong> &rarr; <strong>Advanced mode</strong>. Select all, paste the main JSON, <strong>Save</strong>. If it shows an error or the green headers look wrong, use the rows-only JSON instead. Row width is <code>1100px</code> in the JSON: raise it for a wide web part, lower it for a narrow one.
+          <li>View menu &rarr; <strong>Format current view</strong> &rarr; <strong>Advanced mode</strong>. Select all, paste the main JSON, <strong>Save</strong>. If it shows an error or the green headers look wrong, use the rows-only JSON instead. Row width is <code>1020px</code> in the JSON: raise it for a wide web part, lower it for a narrow one.
         <div class="code-card" data-kind="text">
-          <div class="code-toolbar"><div class="code-meta"><span>team-view-v7.json (main, with green headers)</span><span class="code-stamp" data-updated="2026-12-08T10:13:13Z">Code last changed 08/12/2026 10:13 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>team-view-v7.json (main, with green headers)</span><span class="code-stamp" data-updated="2026-12-08T10:21:12Z">Code last changed 08/12/2026 10:21 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
           <details><summary>Show code</summary><pre>{
   "$schema": "https://developer.microsoft.com/json-schemas/sp/v2/view-formatting.schema.json",
   "hideSelection": true,
@@ -4015,7 +4015,7 @@
       "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#E4E1E3', '#FFFFFF')",
       "margin-left": "62px",
       "position": "relative",
-      "width": "1100px",
+      "width": "1020px",
       "flex-shrink": "0"
     },
     "children": [
@@ -4206,7 +4206,7 @@
 }</pre></details>
         </div>
         <div class="code-card" data-kind="text">
-          <div class="code-toolbar"><div class="code-meta"><span>team-view-v7-safe.json (rows only)</span><span class="code-stamp" data-updated="2026-12-08T10:13:13Z">Code last changed 08/12/2026 10:13 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>team-view-v7-safe.json (rows only)</span><span class="code-stamp" data-updated="2026-12-08T10:21:12Z">Code last changed 08/12/2026 10:21 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
           <details><summary>Show code</summary><pre>{
   "$schema": "https://developer.microsoft.com/json-schemas/sp/v2/view-formatting.schema.json",
   "hideSelection": true,
@@ -4232,7 +4232,7 @@
       "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#E4E1E3', '#FFFFFF')",
       "margin-left": "62px",
       "position": "relative",
-      "width": "1100px",
+      "width": "1020px",
       "flex-shrink": "0"
     },
     "children": [

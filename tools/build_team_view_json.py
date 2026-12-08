@@ -1,5 +1,5 @@
 """Builds the SharePoint list-view JSON for team pages (docs/downloads/team-view-v7*.json).
-v7 (08/12/2026): fixed row width ROW_WIDTH (1100px). Found that the list minimum width = ticked columns x 192px (7 columns = 1344px), which widens the group headers on a narrow web part once a group is expanded. The guide now says to tick only 5 columns; width is not set from the window any more.
+v7 (08/12/2026): fixed row width ROW_WIDTH (1020px; 1100 gave a ~25px horizontal scroll on his embedded page). Found that the list minimum width = ticked columns x 192px (7 columns = 1344px), which widens the group headers on a narrow web part once a group is expanded. The guide now says to tick only 5 columns; width is not set from the window any more.
 v6 (08/12/2026): full-width rows. The row is sized from the browser window (@window.innerWidth minus ROW_MINUS) because the list container only follows the ticked column widths. The bottom line is 12 thin coloured blocks that fade to nothing (a CSS gradient is rejected by SharePoint and drops the row), so a row that falls short does not look cut off. ROW_MINUS 280 was calibrated from Allan screenshots (minus 120 overshot by ~130px).
 Run from the repo root: python tools/build_team_view_json.py
 v5 (08/12/2026): v4 drew a second left stripe because the row had a wrapper div. The row is a single link element again (as v2)
@@ -41,7 +41,7 @@ link = {
     ],
 }
 
-ROW_WIDTH = 1100
+ROW_WIDTH = 1020
 link["style"]["margin-left"] = "62px"
 link["style"]["position"] = "relative"
 link["style"]["width"] = "%dpx" % ROW_WIDTH

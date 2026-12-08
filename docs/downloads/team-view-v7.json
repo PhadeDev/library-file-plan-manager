@@ -23,7 +23,7 @@
       "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#E4E1E3', '#FFFFFF')",
       "margin-left": "62px",
       "position": "relative",
-      "width": "1100px",
+      "width": "1020px",
       "flex-shrink": "0"
     },
     "children": [
