@@ -199,7 +199,7 @@ Screens:
                   "SortKey", SortOrder.Ascending,
                   "SubSortKey", SortOrder.Ascending,
                   "RankInGroup", SortOrder.Ascending,
-                  "Title", SortOrder.Ascending
+                  "EffectiveName", SortOrder.Ascending
               )
             LoadingSpinner: =LoadingSpinner.None
             TemplatePadding: =4

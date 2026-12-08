@@ -33,7 +33,7 @@
     <main id="main">
       <div class="topline">
         <span class="pill">v6.0</span>
-        <span class="pill" data-pill-updated="2026-12-08T10:54:16Z" data-git="@app:library-file-plan-manager:docs"></span>
+        <span class="pill" data-pill-updated="2026-01-01T00:00:00Z" data-git="@app:library-file-plan-manager:docs"></span>
         <a class="pill" href="yaml.html" style="text-decoration:none;">📋 Screen YAML Vault →</a>
       </div>
       <h1>Library &amp; File Plan Manager</h1>
@@ -42,10 +42,10 @@
       <section id="screens">
         <h2>1. Paste the screens</h2>
         <p>In Power Apps Studio: delete the old screen, click <strong>Copy</strong> below, then paste into the Tree view. The screen comes back with its name.</p>
-        <h3>scrFilePlan <span class="ver">v2.13</span></h3>
-        <p>Browse screen for everyone: search, Team, Sub-Team and Library accordion, Open and Copy buttons, a padlock on Limited libraries. Admins also see Refresh and Manage Libraries.</p>
+        <h3>scrFilePlan <span class="ver">v2.14</span></h3>
+        <p>Browse screen for everyone: libraries listed A to Z by the name shown on each row, search, Team, Sub-Team and Library accordion, Open and Copy buttons, a padlock on Limited libraries. Admins also see Refresh and Manage Libraries.</p>
         <div class="code-card" data-kind="yaml">
-          <div class="code-toolbar"><div class="code-meta"><span>scrFilePlan v2.13</span><span class="code-stamp" data-updated="2026-12-03T11:20:18Z">Code last changed 03/12/2026 11:20 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>scrFilePlan v2.14</span><span class="code-stamp" data-updated="2026-12-08T10:54:16Z">Code last changed 08/12/2026 10:54 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
           <details><summary>Show code</summary><pre>Screens:
   scrFilePlan:
     Properties:
@@ -247,7 +247,7 @@
                   "SortKey", SortOrder.Ascending,
                   "SubSortKey", SortOrder.Ascending,
                   "RankInGroup", SortOrder.Ascending,
-                  "Title", SortOrder.Ascending
+                  "EffectiveName", SortOrder.Ascending
               )
             LoadingSpinner: =LoadingSpinner.None
             TemplatePadding: =4

@@ -53,8 +53,8 @@ def keep(path, make):
 
 
 SCREENS = [
-    ('scrFilePlan', 'v2.13', read('docs/downloads/scrFilePlan-v2.13.yaml'),
-     'Browse screen for everyone: search, Team, Sub-Team and Library accordion, Open and Copy buttons, a padlock on Limited libraries. Admins also see Refresh and Manage Libraries.',
+    ('scrFilePlan', 'v2.14', read('docs/downloads/scrFilePlan-v2.14.yaml'),
+     'Browse screen for everyone: libraries listed A to Z by the name shown on each row, search, Team, Sub-Team and Library accordion, Open and Copy buttons, a padlock on Limited libraries. Admins also see Refresh and Manage Libraries.',
      None),
     ('scrAdminCreateLibrary', 'v2.3', read('docs/downloads/scrAdminCreateLibrary-v2.3.yaml'),
      'Admins only. Three-step wizard to create or register a library, a waiting list on the right, and the Permission Index button.',
@@ -98,7 +98,7 @@ def card(label, body, kind='text', iso=''):
 
 
 EVID = {
-    'scrFilePlan': ['docs/downloads/scrFilePlan-v2.13.yaml'],
+    'scrFilePlan': ['docs/downloads/scrFilePlan-v2.14.yaml'],
     'scrAdminCreateLibrary': ['docs/downloads/scrAdminCreateLibrary-v2.3.yaml'],
     'scrManageLibraries': ['docs/downloads/scrManageLibraries-v2.14.yaml'],
     'scrGroupSearch': ['docs/screens/scrGroupSearch.html'],
