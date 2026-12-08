@@ -33,7 +33,7 @@
     <main id="main">
       <div class="topline">
         <span class="pill">v6.0</span>
-        <span class="pill" data-pill-updated="2026-12-08T10:37:26Z" data-git="@app:library-file-plan-manager:docs"></span>
+        <span class="pill" data-pill-updated="2026-01-01T00:00:00Z" data-git="@app:library-file-plan-manager:docs"></span>
         <a class="pill" href="yaml.html" style="text-decoration:none;">📋 Screen YAML Vault →</a>
       </div>
       <h1>Library &amp; File Plan Manager</h1>
@@ -1641,17 +1641,22 @@
             Y: =26
 </pre></details>
         </div>
-        <h3>scrManageLibraries <span class="ver">v2.12</span></h3>
-        <p>Admins only. File counts and dates, bulk delete, Rename URL, Email CSV, and send libraries to the edit cart.</p>
+        <h3>scrManageLibraries <span class="ver">v2.13</span></h3>
+        <p>Admins only. File counts and dates, bulk delete, Rename URL, a one-click Edit button on each library, Email CSV, and send libraries to the edit cart. Coming back from the edit screen keeps your search and filters. Paste together with scrEditLibraries v2.5.</p>
         <p><strong>Needs first:</strong> Add the flows <code>FP-RenameLibrary(App)</code> and <code>FP-EmailLibraryCsv(App)</code> under Data, and the <code>LibraryFileCount</code> column (section 4), before pasting.</p>
         <div class="code-card" data-kind="yaml">
-          <div class="code-toolbar"><div class="code-meta"><span>scrManageLibraries v2.12</span><span class="code-stamp" data-updated="2026-11-10T00:31:16Z">Code last changed 10/11/2026 00:31 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>scrManageLibraries v2.13</span><span class="code-stamp" data-updated="2026-12-08T10:37:27Z">Code last changed 08/12/2026 10:37 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
           <details><summary>Show code</summary><pre>Screens:
   scrManageLibraries:
     Properties:
       Fill: =RGBA(245, 246, 250, 1)
       OnVisible: |-
-        =Set(varMgmtLoading, true);
+        =If(
+            varMgmtKeep &amp;&amp; !varMgmtDirty,
+            Set(varMgmtKeep, false);
+            Set(varRenameVisible, false);
+            Set(varDeleteStatus, ""),
+        Set(varMgmtLoading, true);
         Reset(txtSearch_2);
         Reset(drpTeamFilter);
         Reset(drpMgmtFileCount);
@@ -1680,7 +1685,10 @@
         Set(varConfirmOverrideVisible, false);
         Set(varRenameVisible, false);
         Set(varDeleteStatus, "");
-        Set(varMgmtLoading, false)
+        Set(varMgmtLoading, false);
+            Set(varMgmtKeep, false);
+            Set(varMgmtDirty, false)
+        )
     Children:
       - recNavBarBg_3:
           Control: Classic/Button@2.2.0
@@ -2284,7 +2292,7 @@
                     ="Sub-Team: " &amp; If(IsBlank(ThisItem.SubTeamName) || ThisItem.SubTeamName = "", "None", Substitute(ThisItem.SubTeamName, "_", " "))
                   Visible: =ThisItem.RowType = "Library"
                   Width: =260
-                  X: =897
+                  X: =780
             - imgRowLimitedBadge:
                 Control: Image@2.2.3
                 Properties:
@@ -2335,6 +2343,20 @@
                   Width: =100
                   X: =1157
                   Y: =58
+            - btnRowEdit:
+                Control: ModernButton@1.0.0
+                Properties:
+                  Appearance: =ButtonAppearance.Outline
+                  Height: =36
+                  OnSelect: |-
+                    =ClearCollect(colEditQueue, Filter(colFilePlanFiltered, LibraryUrl = ThisItem.LibraryUrl));
+                    Navigate(scrEditLibraries, ScreenTransition.Cover)
+                  Text: ="Edit"
+                  Tooltip: ="Edit this library's details"
+                  Visible: =ThisItem.RowType = "Library" &amp;&amp; varIsAdmin
+                  Width: =95
+                  X: =1050
+                  Y: =18
       - recOverlayBg_1:
           Control: Classic/Button@2.2.0
           Properties:
@@ -3650,10 +3672,10 @@
             Y: =6
 </pre></details>
         </div>
-        <h3>scrEditLibraries <span class="ver">v2.4</span></h3>
-        <p>Admins only. Edit cart for libraries sent over from Manage Libraries.</p>
+        <h3>scrEditLibraries <span class="ver">v2.5</span></h3>
+        <p>Admins only. Edit cart for libraries sent over from Manage Libraries. Back now returns to your search without a reload. Paste together with scrManageLibraries v2.13.</p>
         <div class="code-card" data-kind="yaml">
-          <div class="code-toolbar"><div class="code-meta"><span>scrEditLibraries v2.4</span><span class="code-stamp" data-updated="2026-12-01T11:23:05Z">Code last changed 01/12/2026 11:23 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>scrEditLibraries v2.5</span><span class="code-stamp" data-updated="2026-12-08T10:37:27Z">Code last changed 08/12/2026 10:37 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
           <details><summary>Show code</summary><pre>Screens:
   scrEditLibraries:
     Properties:
@@ -3764,8 +3786,8 @@
           Control: ModernButton@1.0.0
           Properties:
             Height: =40
-            OnSelect: =Navigate(scrManageLibraries, ScreenTransition.UnCover)
-            Text: ="Back Without Saving"
+            OnSelect: =Set(varMgmtKeep, true); Navigate(scrManageLibraries, ScreenTransition.UnCover)
+            Text: =If(IsBlank(varEditSaveStatus), "Back Without Saving", "Back")
             Visible: =varIsAdmin
             Width: =190
             X: =32
@@ -3794,6 +3816,7 @@
                   )
               );
               Set(varEditSaving, false);
+              Set(varMgmtDirty, true);
               Set(varEditSaveStatus, "Saved " &amp; CountRows(colEditQueue) &amp; " librar" &amp; If(CountRows(colEditQueue) = 1, "y", "ies") &amp; ".");
               ClearCollect(colFilePlan, LibraryFilePlan);
               ClearCollect(colFilePlanFiltered, AddColumns(colFilePlan, TeamName, If(IsBlank(Team.Value) || Team.Value = "", "Uncategorised", Team.Value), SubTeamName, Coalesce(SubTeam.Value, ""), EffectiveName, If(IsBlank(PrettyName) || PrettyName = "", Title, PrettyName)));

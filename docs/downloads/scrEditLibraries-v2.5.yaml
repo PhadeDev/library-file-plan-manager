@@ -108,8 +108,8 @@ Screens:
           Control: ModernButton@1.0.0
           Properties:
             Height: =40
-            OnSelect: =Navigate(scrManageLibraries, ScreenTransition.UnCover)
-            Text: ="Back Without Saving"
+            OnSelect: =Set(varMgmtKeep, true); Navigate(scrManageLibraries, ScreenTransition.UnCover)
+            Text: =If(IsBlank(varEditSaveStatus), "Back Without Saving", "Back")
             Visible: =varIsAdmin
             Width: =190
             X: =32
@@ -138,6 +138,7 @@ Screens:
                   )
               );
               Set(varEditSaving, false);
+              Set(varMgmtDirty, true);
               Set(varEditSaveStatus, "Saved " & CountRows(colEditQueue) & " librar" & If(CountRows(colEditQueue) = 1, "y", "ies") & ".");
               ClearCollect(colFilePlan, LibraryFilePlan);
               ClearCollect(colFilePlanFiltered, AddColumns(colFilePlan, TeamName, If(IsBlank(Team.Value) || Team.Value = "", "Uncategorised", Team.Value), SubTeamName, Coalesce(SubTeam.Value, ""), EffectiveName, If(IsBlank(PrettyName) || PrettyName = "", Title, PrettyName)));

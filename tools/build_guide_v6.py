@@ -59,14 +59,14 @@ SCREENS = [
     ('scrAdminCreateLibrary', 'v2.3', read('docs/downloads/scrAdminCreateLibrary-v2.3.yaml'),
      'Admins only. Three-step wizard to create or register a library, a waiting list on the right, and the Permission Index button.',
      None),
-    ('scrManageLibraries', 'v2.12', read('docs/downloads/scrManageLibraries-v2.12.yaml'),
-     'Admins only. File counts and dates, bulk delete, Rename URL, Email CSV, and send libraries to the edit cart.',
+    ('scrManageLibraries', 'v2.13', read('docs/downloads/scrManageLibraries-v2.13.yaml'),
+     'Admins only. File counts and dates, bulk delete, Rename URL, a one-click Edit button on each library, Email CSV, and send libraries to the edit cart. Coming back from the edit screen keeps your search and filters. Paste together with scrEditLibraries v2.5.',
      'Add the flows <code>FP-RenameLibrary(App)</code> and <code>FP-EmailLibraryCsv(App)</code> under Data, and the <code>LibraryFileCount</code> column (section 4), before pasting.'),
     ('scrGroupSearch', 'v3.16', keep('docs/downloads/scrGroupSearch-v3.16.yaml', lambda: embedded_yaml('docs/screens/scrGroupSearch.html')),
      'Search by group or library name. Reads the PermissionIndex list.',
      'Needs the App.OnStart in section 5.'),
-    ('scrEditLibraries', 'v2.4', keep('docs/downloads/scrEditLibraries-v2.4.yaml', lambda: embedded_yaml('docs/screens/scrEditLibraries.html')),
-     'Admins only. Edit cart for libraries sent over from Manage Libraries.',
+    ('scrEditLibraries', 'v2.5', read('docs/downloads/scrEditLibraries-v2.5.yaml'),
+     'Admins only. Edit cart for libraries sent over from Manage Libraries. Back now returns to your search without a reload. Paste together with scrManageLibraries v2.13.',
      None),
 ]
 
@@ -100,9 +100,9 @@ def card(label, body, kind='text', iso=''):
 EVID = {
     'scrFilePlan': ['docs/downloads/scrFilePlan-v2.13.yaml'],
     'scrAdminCreateLibrary': ['docs/downloads/scrAdminCreateLibrary-v2.3.yaml'],
-    'scrManageLibraries': ['docs/downloads/scrManageLibraries-v2.12.yaml'],
+    'scrManageLibraries': ['docs/downloads/scrManageLibraries-v2.13.yaml'],
     'scrGroupSearch': ['docs/screens/scrGroupSearch.html'],
-    'scrEditLibraries': ['docs/screens/scrEditLibraries.html'],
+    'scrEditLibraries': ['docs/downloads/scrEditLibraries-v2.5.yaml'],
 }
 
 

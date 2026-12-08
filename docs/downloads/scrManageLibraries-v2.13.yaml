@@ -3,7 +3,12 @@ Screens:
     Properties:
       Fill: =RGBA(245, 246, 250, 1)
       OnVisible: |-
-        =Set(varMgmtLoading, true);
+        =If(
+            varMgmtKeep && !varMgmtDirty,
+            Set(varMgmtKeep, false);
+            Set(varRenameVisible, false);
+            Set(varDeleteStatus, ""),
+        Set(varMgmtLoading, true);
         Reset(txtSearch_2);
         Reset(drpTeamFilter);
         Reset(drpMgmtFileCount);
@@ -32,7 +37,10 @@ Screens:
         Set(varConfirmOverrideVisible, false);
         Set(varRenameVisible, false);
         Set(varDeleteStatus, "");
-        Set(varMgmtLoading, false)
+        Set(varMgmtLoading, false);
+            Set(varMgmtKeep, false);
+            Set(varMgmtDirty, false)
+        )
     Children:
       - recNavBarBg_3:
           Control: Classic/Button@2.2.0
@@ -636,7 +644,7 @@ Screens:
                     ="Sub-Team: " & If(IsBlank(ThisItem.SubTeamName) || ThisItem.SubTeamName = "", "None", Substitute(ThisItem.SubTeamName, "_", " "))
                   Visible: =ThisItem.RowType = "Library"
                   Width: =260
-                  X: =897
+                  X: =780
             - imgRowLimitedBadge:
                 Control: Image@2.2.3
                 Properties:
@@ -687,6 +695,20 @@ Screens:
                   Width: =100
                   X: =1157
                   Y: =58
+            - btnRowEdit:
+                Control: ModernButton@1.0.0
+                Properties:
+                  Appearance: =ButtonAppearance.Outline
+                  Height: =36
+                  OnSelect: |-
+                    =ClearCollect(colEditQueue, Filter(colFilePlanFiltered, LibraryUrl = ThisItem.LibraryUrl));
+                    Navigate(scrEditLibraries, ScreenTransition.Cover)
+                  Text: ="Edit"
+                  Tooltip: ="Edit this library's details"
+                  Visible: =ThisItem.RowType = "Library" && varIsAdmin
+                  Width: =95
+                  X: =1050
+                  Y: =18
       - recOverlayBg_1:
           Control: Classic/Button@2.2.0
           Properties:
