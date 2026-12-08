@@ -14,7 +14,7 @@
       "display": "flex",
       "align-items": "center",
       "justify-content": "space-between",
-      "flex-grow": "1",
+      "flex-grow": "0",
       "box-sizing": "border-box",
       "padding": "12px 16px",
       "text-decoration": "none",
@@ -23,7 +23,8 @@
       "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#E4E1E3', '#FFFFFF')",
       "margin-left": "62px",
       "position": "relative",
-      "width": "=toString(@window.innerWidth - 280) + 'px'"
+      "width": "1100px",
+      "flex-shrink": "0"
     },
     "children": [
       {
@@ -177,37 +178,5 @@
         ]
       }
     ]
-  },
-  "groupProps": {
-    "headerFormatter": {
-      "elmType": "div",
-      "style": {
-        "display": "flex",
-        "align-items": "center",
-        "justify-content": "space-between",
-        "box-sizing": "border-box",
-        "width": "100%",
-        "padding": "12px 16px",
-        "background-color": "#153E35",
-        "color": "#FFFFFF"
-      },
-      "children": [
-        {
-          "elmType": "span",
-          "txtContent": "=if(toString(@group.fieldData) == '' || toString(@group.fieldData) == 'zzz Other', 'Other libraries', @group.fieldData)",
-          "style": {
-            "font-size": "16px",
-            "font-weight": "700"
-          }
-        },
-        {
-          "elmType": "span",
-          "txtContent": "=toString(@group.count) + if(toString(@group.count) == '1', ' library', ' libraries')",
-          "style": {
-            "font-size": "13px"
-          }
-        }
-      ]
-    }
   }
 }
