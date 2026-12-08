@@ -119,6 +119,7 @@ screens_html = ''.join(screen_block(*x) for x in SCREENS)
 FORMULA = '=IF(ISBLANK([SubTeam]),"zzz Other",[SubTeam])'
 json_main = read('docs/downloads/team-view-v5.json').strip()
 json_safe = read('docs/downloads/team-view-v5-safe.json').strip()
+json_probe = read('docs/downloads/probe-row-width-2.json').strip()
 onstart = keep('docs/downloads/App.OnStart-v3.18.txt', onstart_from_head)
 
 FLOWS = [
@@ -225,6 +226,8 @@ PAGE = '''<!DOCTYPE html>
           <li>View menu &rarr; <strong>Edit current view</strong>. Columns: tick only <code>Title</code>, <code>PrettyName</code>, <code>LibraryUrl</code>, <code>IsLimited</code>, <code>Team</code>, <code>SubTeam</code>, <code>SubTeamSort</code>. Sort by <code>Title</code> ascending. Filter: <code>Team</code> equals the Team 04 choice. Group by <code>SubTeamSort</code> ascending. Item limit 200. OK.</li>
           <li>View menu &rarr; <strong>Format current view</strong> &rarr; <strong>Advanced mode</strong>. Select all, paste the main JSON, <strong>Save</strong>. If it shows an error or the green headers look wrong, use the rows-only JSON instead.
 %(json_main)s%(json_safe)s          </li>
+          <li><strong>Width test (temporary).</strong> On the Team 04 view where the rows stop short, paste this over the JSON and Save. Rows will label themselves A, B and C. Send a screenshot.
+%(json_probe)s          </li>
           <li>On a new test page, add a <strong>List</strong> web part, choose <code>LibraryFilePlan</code>, pick the test view, and publish.</li>
           <li>For the other teams, make one view per team with the same settings and paste the same JSON, changing only the Team filter.</li>
         </ol>
@@ -317,6 +320,7 @@ out = PAGE % {
     'formula': card('Calculated column formula', FORMULA, iso=evidence('docs/downloads/team-view-v5.json')),
     'json_main': card('team-view-v5.json (main, with green headers)', json_main, iso=evidence('docs/downloads/team-view-v5.json')),
     'json_safe': card('team-view-v5-safe.json (rows only)', json_safe, iso=evidence('docs/downloads/team-view-v5-safe.json')),
+    'json_probe': card('probe-row-width-2.json (temporary test)', json_probe, iso=evidence('docs/downloads/probe-row-width-2.json')),
     'flows': flow_rows,
     'lfp': table(LFP),
     'pi': table(PI),
