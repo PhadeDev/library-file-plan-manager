@@ -33,7 +33,7 @@
     <main id="main">
       <div class="topline">
         <span class="pill">v6.0</span>
-        <span class="pill" data-pill-updated="2026-12-08T10:01:45Z" data-git="@app:library-file-plan-manager:docs"></span>
+        <span class="pill" data-pill-updated="2026-01-01T00:00:00Z" data-git="@app:library-file-plan-manager:docs"></span>
         <a class="pill" href="yaml.html" style="text-decoration:none;">📋 Screen YAML Vault →</a>
       </div>
       <h1>Library &amp; File Plan Manager</h1>
@@ -4385,6 +4385,224 @@
         ]
       }
     ]
+  }
+}</pre></details>
+        </div>
+          </li>
+          <li><strong>Width test, round 5 (temporary).</strong> On the page where the list sits in a narrower column, paste this over the JSON in the view it uses and Save. Rows label themselves A, B and C with their widths. Send a screenshot, and scroll right if there is a sideways scrollbar.
+        <div class="code-card" data-kind="text">
+          <div class="code-toolbar"><div class="code-meta"><span>probe-row-width-6.json (temporary test)</span><span class="code-stamp" data-updated="2026-12-08T10:01:45Z">Code last changed 08/12/2026 10:01 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
+          <details><summary>Show code</summary><pre>{
+  "$schema": "https://developer.microsoft.com/json-schemas/sp/v2/view-formatting.schema.json",
+  "hideSelection": true,
+  "hideColumnHeader": true,
+  "rowFormatter": {
+    "elmType": "a",
+    "attributes": {
+      "href": "=if(indexOf([$LibraryUrl], 'http') == 0, [$LibraryUrl], 'https://modgovuk.sharepoint.com' + [$LibraryUrl])",
+      "target": "_self",
+      "title": "Open this library",
+      "class": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '', 'ms-bgColor-neutralLighter--hover')"
+    },
+    "style": {
+      "display": "flex",
+      "align-items": "center",
+      "justify-content": "space-between",
+      "flex-grow": "=if(@rowIndex % 3 == 0, '1', '0')",
+      "box-sizing": "border-box",
+      "padding": "12px 16px",
+      "text-decoration": "none",
+      "color": "#323E48",
+      "border-left": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '6px solid #6B7A8D', '6px solid #532A45')",
+      "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#E4E1E3', '#FFFFFF')",
+      "margin-left": "62px",
+      "position": "relative",
+      "width": "=if(@rowIndex % 3 == 0, 'auto', if(@rowIndex % 3 == 1, '1150px', '950px'))"
+    },
+    "children": [
+      {
+        "elmType": "span",
+        "style": {
+          "display": "flex",
+          "align-items": "center"
+        },
+        "children": [
+          {
+            "elmType": "span",
+            "attributes": {
+              "iconName": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), 'Lock', 'Library')"
+            },
+            "style": {
+              "font-size": "18px",
+              "margin-right": "12px",
+              "color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#323E48', '#532A45')"
+            }
+          },
+          {
+            "elmType": "span",
+            "txtContent": "=if(toString([$PrettyName]) == '', [$Title], [$PrettyName]) + if(@rowIndex % 3 == 0, '   [A: auto]', if(@rowIndex % 3 == 1, '   [B: 1150px]', '   [C: 950px]'))",
+            "style": {
+              "font-size": "15px",
+              "font-weight": "600"
+            }
+          }
+        ]
+      },
+      {
+        "elmType": "span",
+        "txtContent": "Limited access",
+        "style": {
+          "display": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), 'inline-block', 'none')",
+          "font-size": "12px",
+          "font-weight": "700",
+          "padding": "2px 10px",
+          "border": "1px solid #323E48",
+          "border-radius": "12px",
+          "color": "#323E48"
+        }
+      },
+      {
+        "elmType": "div",
+        "style": {
+          "position": "absolute",
+          "left": "0px",
+          "right": "0px",
+          "bottom": "0px",
+          "height": "1px",
+          "display": "flex"
+        },
+        "children": [
+          {
+            "elmType": "div",
+            "style": {
+              "flex-grow": "1",
+              "height": "1px",
+              "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#D0C4CC', '#D0C4CC')"
+            }
+          },
+          {
+            "elmType": "div",
+            "style": {
+              "flex-grow": "1",
+              "height": "1px",
+              "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#D0C4CC', '#D0C4CC')"
+            }
+          },
+          {
+            "elmType": "div",
+            "style": {
+              "flex-grow": "1",
+              "height": "1px",
+              "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#D0C4CC', '#D0C4CC')"
+            }
+          },
+          {
+            "elmType": "div",
+            "style": {
+              "flex-grow": "1",
+              "height": "1px",
+              "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#D0C4CC', '#D0C4CC')"
+            }
+          },
+          {
+            "elmType": "div",
+            "style": {
+              "flex-grow": "1",
+              "height": "1px",
+              "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#D0C4CC', '#D0C4CC')"
+            }
+          },
+          {
+            "elmType": "div",
+            "style": {
+              "flex-grow": "1",
+              "height": "1px",
+              "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#D3C8CF', '#D7CCD3')"
+            }
+          },
+          {
+            "elmType": "div",
+            "style": {
+              "flex-grow": "1",
+              "height": "1px",
+              "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#D6CCD3', '#DDD5DB')"
+            }
+          },
+          {
+            "elmType": "div",
+            "style": {
+              "flex-grow": "1",
+              "height": "1px",
+              "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#D9D0D6', '#E4DDE2')"
+            }
+          },
+          {
+            "elmType": "div",
+            "style": {
+              "flex-grow": "1",
+              "height": "1px",
+              "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#DBD5D9', '#EBE6E9')"
+            }
+          },
+          {
+            "elmType": "div",
+            "style": {
+              "flex-grow": "1",
+              "height": "1px",
+              "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#DED9DC', '#F2EEF0')"
+            }
+          },
+          {
+            "elmType": "div",
+            "style": {
+              "flex-grow": "1",
+              "height": "1px",
+              "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#E1DDE0', '#F8F7F8')"
+            }
+          },
+          {
+            "elmType": "div",
+            "style": {
+              "flex-grow": "1",
+              "height": "1px",
+              "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#E4E1E3', '#FFFFFF')"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "groupProps": {
+    "headerFormatter": {
+      "elmType": "div",
+      "style": {
+        "display": "flex",
+        "align-items": "center",
+        "justify-content": "space-between",
+        "box-sizing": "border-box",
+        "width": "100%",
+        "padding": "12px 16px",
+        "background-color": "#153E35",
+        "color": "#FFFFFF"
+      },
+      "children": [
+        {
+          "elmType": "span",
+          "txtContent": "=if(toString(@group.fieldData) == '' || toString(@group.fieldData) == 'zzz Other', 'Other libraries', @group.fieldData)",
+          "style": {
+            "font-size": "16px",
+            "font-weight": "700"
+          }
+        },
+        {
+          "elmType": "span",
+          "txtContent": "=toString(@group.count) + if(toString(@group.count) == '1', ' library', ' libraries')",
+          "style": {
+            "font-size": "13px"
+          }
+        }
+      ]
+    }
   }
 }</pre></details>
         </div>
