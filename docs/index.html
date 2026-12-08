@@ -33,7 +33,7 @@
     <main id="main">
       <div class="topline">
         <span class="pill">v6.0</span>
-        <span class="pill" data-pill-updated="2026-12-08T09:40:25Z" data-git="@app:library-file-plan-manager:docs"></span>
+        <span class="pill" data-pill-updated="2026-01-01T00:00:00Z" data-git="@app:library-file-plan-manager:docs"></span>
         <a class="pill" href="yaml.html" style="text-decoration:none;">📋 Screen YAML Vault →</a>
       </div>
       <h1>Library &amp; File Plan Manager</h1>
@@ -4169,9 +4169,9 @@
 }</pre></details>
         </div>
           </li>
-          <li><strong>Width test (temporary).</strong> On the Team 04 view where the rows stop short, paste this over the JSON and Save. Rows will label themselves A, B and C. Send a screenshot.
+          <li><strong>Width test, round 2 (temporary).</strong> Paste this over the JSON on the same Team 04 view and Save. Rows label themselves A, B and C (A and C fade the line out at the right). Send a screenshot.
         <div class="code-card" data-kind="text">
-          <div class="code-toolbar"><div class="code-meta"><span>probe-row-width-2.json (temporary test)</span><span class="code-stamp" data-updated="2026-12-08T09:29:22Z">Code last changed 08/12/2026 09:29 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
+          <div class="code-toolbar"><div class="code-meta"><span>probe-row-width-3.json (temporary test)</span><span class="code-stamp" data-updated="2026-12-08T09:40:29Z">Code last changed 08/12/2026 09:40 GMT</span></div><button type="button" onclick="copyCode(this)">Copy</button></div>
           <details><summary>Show code</summary><pre>{
   "$schema": "https://developer.microsoft.com/json-schemas/sp/v2/view-formatting.schema.json",
   "hideSelection": true,
@@ -4193,12 +4193,15 @@
       "padding": "12px 16px",
       "text-decoration": "none",
       "color": "#323E48",
-      "border-bottom": "1px solid #D0C4CC",
+      "border-bottom": "=if(@rowIndex % 3 == 1, '1px solid #D0C4CC', '0px none')",
       "border-left": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '6px solid #6B7A8D', '6px solid #532A45')",
       "background-color": "=if((toLowerCase(toString([$IsLimited])) == 'yes' || toLowerCase(toString([$IsLimited])) == 'true' || toLowerCase(toString([$IsLimited])) == '1'), '#E4E1E3', '#FFFFFF')",
       "margin-left": "62px",
-      "width": "=if(@rowIndex % 3 == 1, toString(@window.innerWidth - 220) + 'px', if(@rowIndex % 3 == 2, toString(@window.innerWidth - 320) + 'px', 'auto'))",
-      "max-width": "none"
+      "width": "=if(@rowIndex % 3 == 2, toString(@window.innerWidth - 740) + 'px', toString(@window.innerWidth - 640) + 'px')",
+      "background-image": "=if(@rowIndex % 3 == 1, 'none', 'linear-gradient(to right, #D0C4CC 0%, #D0C4CC 50%, rgba(208,196,204,0) 100%)')",
+      "background-size": "100% 1px",
+      "background-position": "left bottom",
+      "background-repeat": "no-repeat"
     },
     "children": [
       {
@@ -4221,7 +4224,7 @@
           },
           {
             "elmType": "span",
-            "txtContent": "=if(toString([$PrettyName]) == '', [$Title], [$PrettyName]) + if(@rowIndex % 3 == 0, '   [A: v5 as it is]', if(@rowIndex % 3 == 1, '   [B: window ' + toString(@window.innerWidth) + ' minus 220]', '   [C: window ' + toString(@window.innerWidth) + ' minus 320]'))",
+            "txtContent": "=if(toString([$PrettyName]) == '', [$Title], [$PrettyName]) + if(@rowIndex % 3 == 0, '   [A: fade, window ' + toString(@window.innerWidth) + ' minus 640]', if(@rowIndex % 3 == 1, '   [B: plain line, minus 640]', '   [C: fade, minus 740]'))",
             "style": {
               "font-size": "15px",
               "font-weight": "600"
