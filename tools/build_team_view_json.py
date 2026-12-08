@@ -1,7 +1,7 @@
-"""Builds the SharePoint list-view JSON for team pages (docs/downloads/team-view-v4*.json).
+"""Builds the SharePoint list-view JSON for team pages (docs/downloads/team-view-v5*.json).
 Run from the repo root: python tools/build_team_view_json.py
-v4 (04/12/2026, after Allan's feedback): the whole library row is one link (as in v2), no Open or New tab buttons,
-rows indented under the green header, header left plain (native chevron only), singular 'library'.
+v5 (08/12/2026): v4 drew a second left stripe because the row had a wrapper div. The row is a single link element again (as v2)
+and the indent is a left margin on it. No Open or New tab buttons, plain header (native chevron only), singular 'library'.
 """
 import json
 import io
@@ -39,11 +39,8 @@ link = {
     ],
 }
 
-row = {
-    "elmType": "div",
-    "style": {"display": "flex", "width": "100%", "box-sizing": "border-box", "padding-left": "58px"},
-    "children": [link],
-}
+link["style"]["margin-left"] = "62px"
+row = link
 
 header = {
     "elmType": "div",
@@ -63,8 +60,8 @@ full = dict(base)
 full["groupProps"] = {"headerFormatter": header}
 
 for out in ("docs/downloads/", "C:/Users/Phaderon/Projects/SharePoint-HTML-Views-Test/file-plan-team-view/"):
-    for fn, obj in (("team-view-v4.json", full), ("team-view-v4-safe.json", base)):
+    for fn, obj in (("team-view-v5.json", full), ("team-view-v5-safe.json", base)):
         s = json.dumps(obj, indent=2)
         json.loads(s)
         io.open(out + fn, "w", encoding="utf-8", newline="").write(s)
-print("written v4 (main and safe), valid JSON")
+print("written v5 (main and safe), valid JSON")

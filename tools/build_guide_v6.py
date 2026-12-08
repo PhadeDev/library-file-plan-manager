@@ -4,7 +4,7 @@ Sources (all existing, nothing re-typed):
   screens  : docs/downloads/*.yaml (three), and the YAML already embedded in docs/screens/scrGroupSearch.html and
              scrEditLibraries.html (read before those old pages are deleted)
   OnStart  : the App.OnStart card in the previous docs/index.html (read from git HEAD)
-  JSON     : docs/downloads/team-view-v4*.json
+  JSON     : docs/downloads/team-view-v5*.json
 Run from the repo root:  python tools/build_guide_v6.py
 """
 import html
@@ -117,8 +117,8 @@ def screen_block(name, ver, y, what, needs):
 screens_html = ''.join(screen_block(*x) for x in SCREENS)
 
 FORMULA = '=IF(ISBLANK([SubTeam]),"zzz Other",[SubTeam])'
-json_main = read('docs/downloads/team-view-v4.json').strip()
-json_safe = read('docs/downloads/team-view-v4-safe.json').strip()
+json_main = read('docs/downloads/team-view-v5.json').strip()
+json_safe = read('docs/downloads/team-view-v5-safe.json').strip()
 onstart = keep('docs/downloads/App.OnStart-v3.18.txt', onstart_from_head)
 
 FLOWS = [
@@ -314,9 +314,9 @@ async function copyCode(btn) {
 
 out = PAGE % {
     'screens': screens_html,
-    'formula': card('Calculated column formula', FORMULA, iso=evidence('docs/downloads/team-view-v4.json')),
-    'json_main': card('team-view-v4.json (main, with green headers)', json_main, iso=evidence('docs/downloads/team-view-v4.json')),
-    'json_safe': card('team-view-v4-safe.json (rows only)', json_safe, iso=evidence('docs/downloads/team-view-v4-safe.json')),
+    'formula': card('Calculated column formula', FORMULA, iso=evidence('docs/downloads/team-view-v5.json')),
+    'json_main': card('team-view-v5.json (main, with green headers)', json_main, iso=evidence('docs/downloads/team-view-v5.json')),
+    'json_safe': card('team-view-v5-safe.json (rows only)', json_safe, iso=evidence('docs/downloads/team-view-v5-safe.json')),
     'flows': flow_rows,
     'lfp': table(LFP),
     'pi': table(PI),
