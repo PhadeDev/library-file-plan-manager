@@ -133,8 +133,15 @@ FLOWS = [
     ('FP-EmailLibraryCsv(App)', 'EmailLibraryCsv_flow_import.zip', 'Emails the library list as a CSV. Needs your Office 365 Outlook connection.', 'Create as new'),
 ]
 GH = 'https://github.com/PhadeDev/library-file-plan-manager/raw/main/flows/'
+def flow_date(z):
+    # date of the last git commit that touched the flow zip, as DD/MM/YYYY
+    import datetime
+    r = subprocess.run(['git', 'log', '-1', '--format=%cI', '--', 'flows/' + z], capture_output=True, text=True).stdout.strip()
+    return datetime.datetime.fromisoformat(r).astimezone(datetime.timezone.utc).strftime('%d/%m/%Y') if r else ''
+
+
 flow_rows = ''.join(
-    '          <tr><td><strong>%s</strong></td><td><a href="%s%s">%s</a></td><td>%s</td><td>%s</td></tr>\n' % (n, GH, z, z, w, m)
+    '          <tr><td><strong>%s</strong></td><td>%s</td><td><a href="%s%s">%s</a></td><td>%s</td><td>%s</td></tr>\n' % (n, flow_date(z), GH, z, z, w, m)
     for n, z, w, m in FLOWS)
 
 LFP = [
@@ -233,9 +240,9 @@ PAGE = '''<!DOCTYPE html>
 
       <section id="flows">
         <h2>3. Import the flows</h2>
-        <p>Power Automate &rarr; <strong>My flows</strong> &rarr; <strong>Import</strong> &rarr; <strong>Import Package (Legacy)</strong>. Choose the mode in the last column, pick your connection, import, and make sure the flow is turned on. Then in Studio, Data pane, refresh or add the flow.</p>
+        <p>Power Automate &rarr; <strong>My flows</strong> &rarr; <strong>Import</strong> &rarr; <strong>Import Package (Legacy)</strong>. Choose the mode in the last column, pick your connection, import, and make sure the flow is turned on. Then in Studio, Data pane, refresh or add the flow. You only need to import a flow whose Updated date is newer than the last time you imported it.</p>
         <table>
-          <tr><th>Flow</th><th>Zip</th><th>What it does</th><th>Import as</th></tr>
+          <tr><th>Flow</th><th>Updated</th><th>Zip</th><th>What it does</th><th>Import as</th></tr>
 %(flows)s        </table>
       </section>
 
